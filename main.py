@@ -646,4 +646,377 @@ with game_col:
 
             // 화면 밖으로 나간 급식 = 피함 → 점수
             foods = foods.filter(f => {
-                if
+                if (f.y > H + 20) {
+                    if (f.y < H + 90) {
+                        score++;
+                        updateInfo();
+                    }
+                    return false;
+                }
+                return true;
+            });
+            stars = stars.filter(s => s.y < H + 40);
+
+            drawPlayer();
+
+            animation = requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener("keydown", e => {
+            keys[e.key] = true;
+            if (["ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
+        });
+
+        document.addEventListener("keyup", e => {
+            keys[e.key] = false;
+        });
+
+        function moveByPointer(e) {
+            if (!running || paused) return;
+            const rect = canvas.getBoundingClientRect();
+            player.x = (
+                (e.clientX - rect.left) * W / rect.width
+            ) - player.w / 2;
+            player.x = Math.max(0, Math.min(W - player.w, player.x));
+        }
+
+        canvas.addEventListener("pointermove", moveByPointer);
+        canvas.addEventListener("pointerdown", moveByPointer);
+
+        document.getElementById("start").onclick = () => {
+            cancelAnimationFrame(animation);
+
+            player.x = W / 2 - player.w / 2;
+            foods = [];
+            stars = [];
+            particles = [];
+            score = 0;
+            level = 1;
+            lives = 3;
+            invincible = 0;
+            paused = false;
+            running = true;
+            document.getElementById("pause").innerText = "일시정지";
+
+            updateInfo();
+            gameLoop();
+        };
+
+        document.getElementById("pause").onclick = function() {
+            if (!running) return;
+            paused = !paused;
+            this.innerText = paused ? "계속하기" : "일시정지";
+        };
+
+        // 시작 화면
+        drawBackground();
+        ctx.textAlign = "center";
+        ctx.font = "60px Arial";
+        ctx.fillText("🏃", W / 2, H / 2);
+        ctx.font = "bold 22px Arial";
+        ctx.fillStyle = "#ffe6a7";
+        ctx.fillText("준비됐나요?", W / 2, H / 2 + 50);
+        ctx.textAlign = "left";
+        updateInfo();
+
+        </script>
+        """
+
+        game_html = game_html.replace("FOOD_IMAGES", food_images_json)
+
+        components.html(game_html, height=640, scrolling=False)
+
+
+# ==========================================
+# 8. 크리스마스 배경음악
+# ==========================================
+
+st.markdown("### 🎵 크리스마스 음악")
+
+volume = st.slider(
+    "🔊 배경음악 음량",
+    0, 100, 15
+)
+
+music_html = """
+<div style="
+    background:rgba(255,255,255,0.10);
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+">
+<button id="musicBtn" style="
+    background:#b52242;
+    color:white;
+    border:0;
+    padding:12px 25px;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+">▶ 음악 재생</button>
+<p style="font-size:12px;color:white;">
+🎄 크리스마스 오리지널 멜로디
+</p>
+</div>
+
+<script>
+let audioContext;
+let playing = false;
+let timer;
+let noteIndex = 0;
+
+const volume = VOLUME / 100;
+
+const notes = [
+    523.25,659.25,783.99,659.25,
+    587.33,698.46,880.00,698.46,
+    523.25,659.25,783.99,1046.50,
+    880.00,783.99,659.25,587.33
+];
+
+function playNote() {
+    if (!playing) return;
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.type = "sine";
+    osc.frequency.value = notes[noteIndex];
+
+    gain.gain.setValueAtTime(
+        volume * 0.12,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.4
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.4);
+
+    noteIndex = (noteIndex + 1) % notes.length;
+}
+
+document.getElementById("musicBtn").onclick = async function() {
+
+    if (!audioContext) {
+        audioContext = new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+    }
+
+    if (audioContext.state === "suspended") {
+        await audioContext.resume();
+    }
+
+    playing = !playing;
+
+    if (playing) {
+        playNote();
+        timer = setInterval(playNote,450);
+        this.innerText = "⏸ 음악 정지";
+    } else {
+        clearInterval(timer);
+        this.innerText = "▶ 음악 재생";
+    }
+};
+</script>
+"""
+
+components.html(
+    music_html.replace("VOLUME", str(volume)),
+    height=105
+)
+
+st.divider()
+
+
+# ==========================================
+# 9. 오늘의 베스트 메뉴
+# ==========================================
+
+st.markdown(
+    '<div class="best-title">👑 오늘의 베스트 메뉴 👑</div>',
+    unsafe_allow_html=True
+)
+
+scores = {
+    menu: data["likes"] - data["dislikes"]
+    for menu, data in st.session_state.votes.items()
+}
+
+best_score = max(scores.values())
+
+best_menus = [
+    menu for menu, score in scores.items()
+    if score == best_score
+]
+
+total_votes = sum(
+    data["likes"] + data["dislikes"]
+    for data in st.session_state.votes.values()
+)
+
+if total_votes == 0:
+
+    st.info(
+        "💗 아직 투표가 없어요! "
+        "첫 번째 투표를 해주세요!"
+    )
+
+else:
+
+    for best_menu in best_menus:
+
+        col1, col2, col3 = st.columns([1.1, 3, 0.9])
+
+        with col2:
+
+            st.image(
+                menus[best_menu],
+                width=280
+            )
+
+            st.markdown(
+                f"""
+                <div class="best-caption">
+                    👑 {best_menu}
+                    <br>
+                    ❤️ 좋아요 {st.session_state.votes[best_menu]['likes']}
+                    &nbsp;
+                    👎 싫어요 {st.session_state.votes[best_menu]['dislikes']}
+                    <br>
+                    ⭐ 점수 {scores[best_menu]}
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    st.markdown(
+        """
+        <p style="text-align:center;color:#ffe6a7;">
+        🏆 학생들이 선택한 오늘의 인기 메뉴!
+        </p>
+        """,
+        unsafe_allow_html=True
+    )
+
+st.divider()
+
+
+# ==========================================
+# 10. 하트 팝업 애니메이션
+# ==========================================
+
+if st.session_state.heart_popup:
+
+    st.markdown(
+        '<div class="heart-popup">💗</div>',
+        unsafe_allow_html=True
+    )
+
+    st.session_state.heart_popup = False
+
+
+# ==========================================
+# 11. 급식 메뉴와 좋아요 / 싫어요
+# ==========================================
+
+st.markdown("## 🍽️ 오늘의 점심 메뉴")
+
+st.write(
+    "좋아하는 메뉴에는 ❤️, "
+    "싫어하는 메뉴에는 👎를 눌러 주세요!"
+)
+
+for i, (menu, image_url) in enumerate(menus.items()):
+
+    col1, col2, col3, col4 = st.columns(
+        [1.2, 2.7, 1.1, 1.1]
+    )
+
+    with col1:
+        st.image(image_url, width=80)
+
+    with col2:
+        st.markdown(
+            f'<div class="menu-name">{menu}</div>',
+            unsafe_allow_html=True
+        )
+
+    with col3:
+
+        if st.button(
+            f"❤️ {st.session_state.votes[menu]['likes']}",
+            key=f"like_{i}",
+            use_container_width=True
+        ):
+
+            st.session_state.votes[menu]["likes"] += 1
+            st.session_state.heart_popup = True
+
+            st.rerun()
+
+    with col4:
+
+        if st.button(
+            f"👎 {st.session_state.votes[menu]['dislikes']}",
+            key=f"dislike_{i}",
+            use_container_width=True
+        ):
+
+            st.session_state.votes[menu]["dislikes"] += 1
+
+            st.rerun()
+
+    st.divider()
+
+
+# ==========================================
+# 12. 전체 투표 결과
+# ==========================================
+
+total_likes = sum(
+    data["likes"]
+    for data in st.session_state.votes.values()
+)
+
+total_dislikes = sum(
+    data["dislikes"]
+    for data in st.session_state.votes.values()
+)
+
+st.markdown(
+    f"""
+    <div style="
+        text-align:center;
+        background:rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:20px;
+    ">
+        <h2>💖 전체 투표 결과</h2>
+        <h2 style="color:#ffb6c1;">
+            ❤️ {total_likes}
+        </h2>
+        <h2>
+            👎 {total_dislikes}
+        </h2>
+        <p>여러분의 선택으로 만드는 오늘의 급식!</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.write("")
+
+st.markdown(
+    "<p style='text-align:center;'>"
+    "🎅 Merry Christmas! 🎄"
+    "</p>",
+    unsafe_allow_html=True
+)
