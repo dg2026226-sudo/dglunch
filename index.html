@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>당곡고등학교 오늘의 급식</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif;
+      color: #202538;
+      background: #f4f6fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(100%, 520px);
+      padding: 32px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 12px 36px #26345818;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+
+    .school {
+      margin: 0 0 26px;
+      color: #687087;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d6dbea;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    .card {
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 14px;
+      background: #f7f8fc;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+    }
+
+    #status {
+      margin: 0;
+      color: #687087;
+    }
+
+    #menu {
+      margin: 0;
+      padding-left: 22px;
+      line-height: 1.9;
+    }
+
+    #calories {
+      margin: 18px 0 0;
+      font-weight: 700;
+    }
+
+    .error { color: #b42318 !important; }
+
+    @media (max-width: 480px) {
+      main { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>오늘의 급식</h1>
+    <p class="school">당곡고등학교 · 점심</p>
+
+    <label for="mealDate">급식 날짜</label>
+    <input id="mealDate" type="date">
+
+    <section class="card" aria-live="polite">
+      <h2 id="selectedDate">날짜를 선택해 주세요</h2>
+      <p id="status">급식 정보를 불러오는 중입니다.</p>
+      <ul id="menu" hidden></ul>
+      <p id="calories" hidden></p>
+    </section>
+  </main>
+
+  <script>
+    const dateInput = document.getElementById("mealDate");
+    const selectedDate = document.getElementById("selectedDate");
+    const statusText = document.getElementById("status");
+    const menuList = document.getElementById("menu");
+    const caloriesText = document.getElementById("calories");
+
+    // 브라우저의 시간대 설정과 관계없이 한국 날짜를 구합니다.
+    function getKoreaDate() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function formatDate(dateString) {
+      const [year, month, day] = dateString.split("-");
+      return `${year}년 ${Number(month)}월 ${Number(day)}일`;
+    }
+
+    function showStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle("error", isError);
+      statusText.hidden = false;
+      menuList.hidden = true;
+      caloriesText.hidden = true;
+      menuList.replaceChildren();
+    }
+
+    async function loadMeal(dateString) {
+      if (!dateString) return;
+
+      selectedDate.textContent = formatDate(dateString);
+      showStatus("급식 정보를 불러오는 중입니다.");
+
+      const yyyymmdd = dateString.replaceAll("-", "");
+      const url = new URL("https://open.neis.go.kr/hub/mealServiceDietInfo");
+      url.search = new URLSearchParams({
+        Type: "json",
+        ATPT_OFCDC_SC_CODE: "B10",
+        SD_SCHUL_CODE: "7010073",
+        MMEAL_SC_CODE: "2",
+        MLSV_YMD: yyyymmdd
+      });
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`서버 응답 오류 (${response.status})`);
+        }
+
+        const data = await response.json();
+        const mealBox = data.mealServiceDietInfo?.[1];
+        const rows = mealBox?.row;
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          showStatus("이 날짜에는 등록된 점심 급식이 없습니다.");
+          return;
+        }
+
+        const meal = rows[0];
+        const dishes = String(meal.DDISH_NM || "")
+          .split(/<br\s*\/?>/i)
+          .map(name => name
+            .replace(/\(\s*\d+(?:\s*,\s*\d+)*\s*\)/g, "")
+            .trim())
+          .filter(Boolean);
+
+        if (dishes.length === 0) {
+          showStatus("이 날짜에는 등록된 점심 급식이 없습니다.");
+          return;
+        }
+
+        statusText.hidden = true;
+        menuList.replaceChildren();
+
+        for (const dish of dishes) {
+          const item = document.createElement("li");
+          item.textContent = dish;
+          menuList.appendChild(item);
+        }
+
+        menuList.hidden = false;
+        caloriesText.textContent = `열량: ${meal.CAL_INFO || "정보 없음"}`;
+        caloriesText.hidden = false;
+      } catch (error) {
+        console.error(error);
+        showStatus(
+          "급식 정보를 가져오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
+          true
+        );
+      }
+    }
+
+    dateInput.value = getKoreaDate();
+    dateInput.addEventListener("change", () => loadMeal(dateInput.value));
+    loadMeal(dateInput.value);
+  </script>
+</body>
+</html>
