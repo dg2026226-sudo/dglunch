@@ -5,77 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>두근두근 급식실 · 새해 특집</title>
   <style>
-    :root { color-scheme: light; --gold: #ffda79; --red: #aa1734; --ink: #621429; }
+    :root {
+      --red: #a81536;
+      --dark: #62152a;
+      --gold: #ffd675;
+      --cream: #fff9ed;
+    }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; padding: 20px 14px 40px;
-      font-family: system-ui, sans-serif; color: var(--ink);
-      background: radial-gradient(ellipse at top, #e8374a, #970f2f 58%, #54081c);
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px 12px 40px;
+      font-family: system-ui, sans-serif;
+      color: var(--dark);
+      background: radial-gradient(ellipse at top, #e83b4e, #970f2f 55%, #54081c);
     }
     main { position: relative; max-width: 700px; margin: auto; }
-    header { text-align: center; color: #fff6dd; padding: 28px 10px 14px; }
-    h1 { margin: 8px 0; color: var(--gold); font-size: clamp(25px, 6vw, 42px); }
-    h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    header { padding: 40px 8px 16px; text-align: center; color: #fff5df; }
+    h1 { font-size: clamp(25px, 6vw, 42px); color: var(--gold); margin: 0; }
+    h2 { font-size: 1.2rem; margin: 0 0 10px; }
     p { margin: 8px 0; }
     button, summary { cursor: pointer; }
     button {
-      border: 1px solid #d3a550; border-radius: 12px; padding: 8px 11px;
-      background: #fff6df; color: var(--ink); font: inherit;
-    }
-    button:focus-visible, summary:focus-visible, input:focus-visible {
-      outline: 3px solid #345abe; outline-offset: 2px;
+      font: inherit; color: var(--dark); background: #fff4d8;
+      border: 1px solid #c99743; border-radius: 10px; padding: 7px 10px;
     }
     button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #2355bd; outline-offset: 2px; }
     .card {
-      background: #fff9eb; border: 2px solid #e9ba60; border-radius: 18px;
-      margin-bottom: 12px; padding: 14px; box-shadow: 0 8px 24px #39061848;
+      background: var(--cream); border: 2px solid #e8b755; border-radius: 17px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 24px #39061855;
     }
     .settings { position: absolute; right: 0; top: 0; z-index: 3; }
     .settings summary {
-      list-style: none; margin-left: auto; width: max-content; padding: 6px 10px;
-      border-radius: 12px; background: var(--gold); font-weight: bold;
+      width: max-content; margin-left: auto; padding: 6px 10px;
+      background: var(--gold); border-radius: 10px; font-weight: 700;
     }
-    .settings summary::-webkit-details-marker { display: none; }
-    .panel { width: min(235px, 90vw); margin-top: 6px; }
-    .panel label { display: block; margin: 10px 0 4px; }
-    .panel input { width: 100%; }
-    .month { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+    .settings .card { margin-top: 5px; width: min(230px, 86vw); }
+    .settings label { display: block; margin-top: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--red); }
+    .month { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
     .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .weekday { text-align: center; padding: 8px 0; font-size: .85rem; }
+    .weekday { text-align: center; font-size: .85rem; padding: 8px 0; }
     .date { padding: 6px 0; min-height: 36px; }
     .date[aria-current="date"] { border: 2px solid var(--red); }
-    .date[aria-pressed="true"], .heart { color: white; background: var(--red); }
-    #champion { background: linear-gradient(120deg, #ffda79, #fff4cf); }
-    .item { padding: 10px 0; border-bottom: 1px dashed #e5be79; }
+    .date[aria-pressed="true"], .heart, #shoot { background: var(--red); color: white; }
+    #champion { background: linear-gradient(120deg, var(--gold), #fff5d8); }
+    #sheetNotice { z-index: 5; }
+    .item { padding: 9px 0; border-bottom: 1px dashed #dfba79; }
     .item:last-child { border-bottom: 0; }
-    .row { display: flex; align-items: center; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 7px; }
     .name { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
     .heart, .luck { flex: none; white-space: nowrap; }
-    .art { width: 49px; height: 49px; flex: none; }
-    .bar { height: 5px; margin-top: 7px; background: #f3e2c8; border-radius: 9px; overflow: hidden; }
-    .fill { height: 100%; background: linear-gradient(90deg, #e6aa31, #b9193c); transition: width .25s; }
-    .fortune:not(:empty) { margin-top: 6px; font-size: .9rem; }
-    #sheetStatus, #rawStatus { font-size: .9rem; }
-    #sheetNotice { z-index: 5; }
-    pre { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #f7eedf; padding: 10px; }
-    #particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-    .fall { position: absolute; top: -50px; animation: fall linear infinite; }
-    .spark { position: fixed; z-index: 4; pointer-events: none; animation: spark .7s ease-out forwards; }
-    @keyframes fall { to { transform: translate(var(--drift), calc(100vh + 65px)) rotate(360deg); } }
-    @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(1.4); opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      #particles, .spark { display: none; }
-      .fill { transition: none; }
+    .food {
+      flex: none; width: 46px; height: 46px; object-fit: cover;
+      border-radius: 12px; border: 1px solid #e2bd72; background: #fff0c5;
     }
+    span.food { display: grid; place-items: center; font-size: 25px; }
+    .bar { margin-top: 6px; background: #f2e1c8; border-radius: 10px; overflow: hidden; }
+    .fill { height: 5px; background: linear-gradient(90deg, #d69a18, var(--red)); }
+    .fortune { background: #fff0cf; border-radius: 10px; padding: 9px 11px; margin-top: 8px; }
+    .fortune p { font-size: .9rem; }
+    #particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    .fall { position: absolute; top: -40px; animation: fall linear infinite; }
+    @keyframes fall {
+      to { transform: translate(var(--drift), calc(100vh + 65px)) rotate(340deg); }
+    }
+    #pitch {
+      display: block; width: 100%; max-width: 540px; height: auto; margin: 10px auto;
+      border-radius: 12px; background: #146443;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .controls label { display: block; font-weight: 700; }
+    .ticks { display: flex; justify-content: space-between; font-size: .75rem; }
+    #shotStatus { min-height: 3em; }
+    #score { font-weight: 700; }
+    @media (max-width: 420px) { .controls { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { #particles { display: none; } }
   </style>
 </head>
 <body>
   <div id="particles" aria-hidden="true"></div>
   <main>
     <details class="settings">
-      <summary aria-label="음악 설정">⚙ 설정</summary>
-      <div class="card panel">
-        <button id="music" type="button" aria-pressed="false">▶ 새해 음악 재생</button>
+      <summary>⚙ 설정</summary>
+      <div class="card">
+        <button id="music" type="button" aria-pressed="false">▶ 새해 음악</button>
         <label for="volume">음량 <output id="volumeValue" for="volume">25%</output></label>
         <input id="volume" type="range" min="0" max="100" value="25">
         <p id="musicStatus" role="status"></p>
@@ -98,7 +113,7 @@
     </section>
 
     <section id="champion" class="card" hidden aria-live="polite">
-      <h2>👑 이 날의 인기 1위</h2>
+      <h2>👑 선택한 날의 인기 1위</h2>
       <p id="winner"></p>
     </section>
 
@@ -110,11 +125,44 @@
       <div id="menus"></div>
     </section>
 
-    <details class="card" id="rawPanel">
-      <summary>📄 선택한 날짜의 나이스 원본 JSON</summary>
-      <p id="rawStatus" role="status"></p>
-      <pre id="raw"></pre>
-    </details>
+    <section class="card" aria-labelledby="gameTitle">
+      <h2 id="gameTitle">⚽ 새해 페널티킥 챌린지</h2>
+      <p>방향과 힘을 정하고 5번 차 보세요. 점선은 예상 슛 경로예요.</p>
+      <p id="score" aria-live="polite"></p>
+      <svg id="pitch" viewBox="0 0 360 220" aria-hidden="true">
+        <defs>
+          <pattern id="net" width="12" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 0H12M0 0V12" stroke="#fff" stroke-opacity=".36"/>
+          </pattern>
+        </defs>
+        <path d="M0 145H360M24 145L0 216M336 145L360 216" fill="none" stroke="#fff" opacity=".45"/>
+        <rect x="64" y="42" width="232" height="103" fill="url(#net)" stroke="white" stroke-width="4"/>
+        <path id="guide" fill="none" stroke="#ffe28c" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle id="target" r="7" fill="none" stroke="#ffe28c" stroke-width="2"/>
+        <g id="keeper">
+          <circle cy="-29" r="8" fill="#ffe0a0"/>
+          <path d="M-23-14H23M0-19V3M0 2L-13 17M0 2L13 17"
+                stroke="#ffd535" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <text id="ball" text-anchor="middle" dominant-baseline="central" font-size="23">⚽</text>
+      </svg>
+
+      <div class="controls">
+        <div>
+          <label for="aim">방향 <output id="aimValue" for="aim"></output></label>
+          <input id="aim" type="range" min="-100" max="100" value="0">
+          <div class="ticks"><span>왼쪽</span><span>가운데</span><span>오른쪽</span></div>
+        </div>
+        <div>
+          <label for="power">힘 <output id="powerValue" for="power"></output></label>
+          <input id="power" type="range" min="10" max="100" value="62">
+          <div class="ticks"><span>약하게</span><span>강하게</span></div>
+        </div>
+      </div>
+      <p id="shotStatus" role="status"></p>
+      <button id="shoot" type="button">⚽ 슛!</button>
+      <button id="reset" type="button">처음부터</button>
+    </section>
   </main>
 
   <script>
@@ -141,17 +189,24 @@
       return { counts: {}, ...result };
     }
 
+    // 실제 사진을 넣으려면 날짜와 메뉴 이름을 맞추고 사진의 데이터 URL을 붙여 넣으세요.
+    // 예시 형식: ["20261224|현미밥", "data:image/jpeg;base64,여기에_사진_데이터"]
+    // 사진 데이터가 없어도 이번 주에는 음식 일러스트가 표시됩니다.
+    const MEAL_PHOTOS = new Map([]);
+
     const $ = id => document.getElementById(id);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const DAY = 86400000;
-    const key = date => date.toISOString().slice(0, 10).replaceAll("-", "");
+    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
     const todayKey = () => new Date()
       .toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
+    const key = date => date.toISOString().slice(0, 10).replaceAll("-", "");
     const fromKey = day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8)));
     const dateLabel = day => `${+day.slice(0, 4)}년 ${+day.slice(4, 6)}월 ${+day.slice(6, 8)}일`;
-    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+
     let selected = todayKey();
     let month = fromKey(selected);
-    let pageVersion = 0;
+    let page = 0;
     let request;
     let busy = false;
     let counts = null;
@@ -159,16 +214,17 @@
 
     function isThisWeek(day) {
       const today = fromKey(todayKey());
-      const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY;
-      const time = fromKey(day).getTime();
+      const monday = +today - ((today.getUTCDay() + 6) % 7) * DAY;
+      const time = +fromKey(day);
       return time >= monday && time < monday + 7 * DAY;
     }
 
     function drawCalendar() {
       const year = month.getUTCFullYear();
       const m = month.getUTCMonth();
-      $("monthTitle").textContent = `${year}년 ${m + 1}월`;
       const grid = $("calendar");
+      const today = todayKey();
+      $("monthTitle").textContent = `${year}년 ${m + 1}월`;
       grid.replaceChildren();
       for (const label of ["일", "월", "화", "수", "목", "금", "토"]) {
         const cell = document.createElement("span");
@@ -178,8 +234,8 @@
       }
       const offset = new Date(Date.UTC(year, m, 1)).getUTCDay();
       for (let i = 0; i < offset; i++) grid.append(document.createElement("span"));
-      const days = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
-      for (let d = 1; d <= days; d++) {
+      const last = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+      for (let d = 1; d <= last; d++) {
         const day = key(new Date(Date.UTC(year, m, d)));
         const button = document.createElement("button");
         button.type = "button";
@@ -187,7 +243,7 @@
         button.textContent = d;
         button.setAttribute("aria-label", dateLabel(day));
         button.setAttribute("aria-pressed", String(day === selected));
-        if (day === todayKey()) button.setAttribute("aria-current", "date");
+        if (day === today) button.setAttribute("aria-current", "date");
         button.onclick = () => selectDay(day, true);
         grid.append(button);
       }
@@ -204,71 +260,90 @@
       selectDay(todayKey());
     };
 
-    // 나이스에는 사진이 없으므로 음식 종류별로 작은 SVG 접시 그림을 만든다.
-    function foodArt(menu) {
-      const types = [
-        [/돈까스|돈가스|치킨|닭|튀김/, "🍗", "#ffe0a9"],
-        [/빵|케이크|쿠키|도넛/, "🍰", "#ffdce4"],
-        [/주스|우유|요구르트|음료/, "🥛", "#def2ff"],
-        [/사과|귤|포도|과일|딸기|바나나/, "🍎", "#ffdad0"],
-        [/국수|우동|파스타|스파게티|면/, "🍜", "#ffe8c0"],
-        [/국|탕|찌개|전골|스프/, "🥣", "#ffd4ae"],
-        [/밥|볶음밥|덮밥/, "🍚", "#fff0c4"],
-        [/김치|샐러드|나물|무침/, "🥗", "#dff0bc"],
-        [/고기|갈비|불고기|스테이크/, "🥩", "#ffcfcf"],
-        [/생선|고등어|삼치|연어|어묵/, "🐟", "#dbedfc"]
+    function foodPicture(day, menu) {
+      const art = document.createElement("span");
+      art.className = "food";
+      art.setAttribute("aria-hidden", "true");
+      const icons = [
+        [/돈까스|돈가스|치킨|닭|튀김/, "🍗"], [/국수|우동|면|파스타/, "🍜"],
+        [/국|찌개|탕|스프/, "🥣"], [/밥/, "🍚"], [/김치|샐러드|나물/, "🥗"],
+        [/갈비|불고기|고기/, "🥩"], [/생선|고등어|연어|어묵/, "🐟"],
+        [/빵|케이크|쿠키/, "🍰"], [/우유|주스|요구르트/, "🥛"],
+        [/사과|딸기|귤|과일/, "🍎"]
       ];
-      const [, icon, color] = types.find(([pattern]) => pattern.test(menu)) || [null, "🍽️", "#ffe9bd"];
-      const ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 64 64");
-      svg.setAttribute("class", "art");
-      svg.setAttribute("aria-hidden", "true");
-      for (const [radius, fill, stroke] of [[30, color, "#e3b35c"], [23, "#fffaf0", "#ecd29e"]]) {
-        const circle = document.createElementNS(ns, "circle");
-        for (const [name, value] of Object.entries({ cx: 32, cy: 32, r: radius, fill, stroke })) {
-          circle.setAttribute(name, value);
-        }
-        svg.append(circle);
-      }
-      const text = document.createElementNS(ns, "text");
-      text.setAttribute("x", "32");
-      text.setAttribute("y", "41");
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("font-size", "26");
-      text.textContent = icon;
-      svg.append(text);
-      return svg;
+      art.textContent = icons.find(([pattern]) => pattern.test(menu))?.[1] || "🍽️";
+      const photo = MEAL_PHOTOS.get(`${day}|${menu}`);
+      if (!photo) return art;
+      const img = document.createElement("img");
+      img.className = "food";
+      img.alt = `${menu} 사진`;
+      img.onerror = () => img.replaceWith(art);
+      img.src = photo;
+      return img;
     }
 
-    const fortunes = [
-      "🧧 작은 복습이 큰 자신감으로 돌아와요.",
-      "✨ 오늘의 좋은 질문 하나가 내일의 힌트!",
-      "🌱 어려운 문제는 한 줄씩 풀어 봐요.",
-      "🎉 든든히 먹고, 오늘의 목표 하나를 끝내 봐요."
+    const forecasts = [
+      ["첫 문제를 가볍게 시작하기 좋은 날", "쉬운 문제 하나를 먼저 풀고, 어려운 문제에 표시해 두세요.", "시작"],
+      ["헷갈리던 부분을 정리하기 좋은 날", "틀린 답을 지우기 전에 왜 그렇게 생각했는지 한 줄로 적어 보세요.", "발견"],
+      ["설명하면서 기억이 또렷해지는 날", "배운 개념을 교과서를 안 보고 30초 동안 말해 보세요.", "설명"],
+      ["작은 반복이 힘을 내는 날", "어제 배운 것 세 가지를 먼저 떠올리고 노트와 비교해 보세요.", "꾸준함"],
+      ["좋은 질문이 생기는 날", "이해가 막힌 지점을 ‘왜?’가 들어간 질문 한 문장으로 바꿔 보세요.", "호기심"]
     ];
+    const missions = [
+      ["수학", "틀린 문제 한 개에서 부호, 계산, 조건 중 무엇을 놓쳤는지 찾아보기"],
+      ["국어", "읽은 문단의 중심 문장을 찾고 내 말로 한 줄 요약하기"],
+      ["영어", "새 단어 두 개로 짧은 예문을 만들고 소리 내어 읽기"],
+      ["과학", "오늘 배운 현상 하나를 일상 사례와 연결해 설명하기"],
+      ["사회", "배운 사건 하나를 원인 → 결과 순서로 두 문장에 정리하기"]
+    ];
+    const colors = ["석류빛", "금빛", "귤빛", "연분홍", "솔잎색"];
+
+    function fillFortune(box, day, menu) {
+      let seed = 0;
+      for (const ch of `${day}|${menu}`) seed = (Math.imul(seed, 31) + ch.codePointAt(0)) >>> 0;
+      const [title, advice, keyword] = forecasts[seed % forecasts.length];
+      const [subject, mission] = missions[Math.floor(seed / 5) % missions.length];
+      const lines = [
+        ["오늘의 공부 흐름", title],
+        ["지금 해 볼 전략", advice],
+        [`5분 미션 · ${subject}`, mission],
+        ["행운 키워드와 색", `${keyword} · ${colors[Math.floor(seed / 25) % colors.length]}`]
+      ];
+      for (const [label, text] of lines) {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = `${label}: `;
+        p.append(strong, text);
+        box.append(p);
+      }
+      const note = document.createElement("small");
+      note.textContent = "재미로 보는 운세예요. 마음에 드는 공부 미션 하나만 골라도 좋아요.";
+      box.append(note);
+    }
 
     function drawMenus(day, menus) {
-      $("menus").replaceChildren();
-      views.clear();
-      for (const menu of menus) {
+      for (const [index, menu] of menus.entries()) {
         const item = document.createElement("article");
         item.className = "item";
         item.innerHTML = `
           <div class="row">
             <span class="name"></span>
-            <button type="button" class="luck">🧧</button>
-            <button type="button" class="heart" disabled>❤️ …</button>
+            <button class="luck" type="button" aria-expanded="false">🧧 운세</button>
+            <button class="heart" type="button" disabled>❤️ —</button>
           </div>
           <div class="bar" aria-hidden="true"><div class="fill"></div></div>
-          <div class="fortune" role="status"></div>`;
-        const row = item.querySelector(".row");
-        if (isThisWeek(day)) row.prepend(foodArt(menu));
+          <div class="fortune" hidden></div>`;
+        if (isThisWeek(day)) item.querySelector(".row").prepend(foodPicture(day, menu));
         item.querySelector(".name").textContent = menu;
         const luck = item.querySelector(".luck");
-        luck.setAttribute("aria-label", `${menu} 옆 복주머니 열기`);
+        const fortune = item.querySelector(".fortune");
+        fortune.id = `fortune-${index}`;
+        luck.setAttribute("aria-controls", fortune.id);
+        luck.setAttribute("aria-label", `${menu}의 공부 운세`);
         luck.onclick = () => {
-          item.querySelector(".fortune").textContent = fortunes[Math.floor(Math.random() * fortunes.length)];
+          if (!fortune.hasChildNodes()) fillFortune(fortune, day, menu);
+          fortune.hidden = !fortune.hidden;
+          luck.setAttribute("aria-expanded", String(!fortune.hidden));
         };
         const button = item.querySelector(".heart");
         button.onclick = () => saveHeart(day, menu);
@@ -278,9 +353,8 @@
     }
 
     function count(menu) {
-      if (!counts || !Object.hasOwn(counts, menu)) return 0;
-      const n = Number(counts[menu]);
-      return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+      const value = Number(counts?.[menu]);
+      return Number.isSafeInteger(value) && value >= 0 ? value : 0;
     }
 
     function renderHearts() {
@@ -289,40 +363,36 @@
       for (const [menu, { button, fill }] of views) {
         const n = count(menu);
         button.textContent = `❤️ ${counts ? n : "—"}`;
-        button.setAttribute("aria-label", counts ? `${menu}에 하트 추가, 현재 ${n}개` : `${menu}의 하트 수 확인 불가`);
+        button.setAttribute("aria-label", counts ? `${menu} 하트 추가, 현재 ${n}개` : `${menu} 하트 수 확인 불가`);
         button.disabled = busy || !counts;
-        fill.style.width = max ? `${100 * n / max}%` : "0%";
+        fill.style.width = max ? `${100 * n / max}%` : "0";
       }
       $("champion").hidden = max === 0;
-      $("winner").textContent = max ? `${menus.filter(menu => count(menu) === max).join(" · ")} — ❤️ ${max}` : "";
+      $("winner").textContent = max
+        ? `${menus.filter(menu => count(menu) === max).join(" · ")} — ❤️ ${max}` : "";
       $("refresh").disabled = busy;
     }
 
     function clearNotice() {
-      const notice = $("sheetNotice");
-      if (notice) notice.textContent = "";
+      if ($("sheetNotice")) $("sheetNotice").textContent = "";
     }
 
     async function readHearts(day, version) {
       const result = await callSheet({ date: day });
-      if (version !== pageVersion) return false;
-      if (!result.ok) return false;
+      if (version !== page || !result.ok) return false;
       counts = Object.assign(Object.create(null), result.counts);
       return true;
     }
 
-    async function selectDay(day, restoreFocus = false) {
+    async function selectDay(day, focus = false) {
       selected = day;
-      const version = ++pageVersion;
+      const version = ++page;
       request?.abort();
       request = new AbortController();
-      const signal = request.signal;
       drawCalendar();
-      if (restoreFocus) $("calendar").querySelector('[aria-pressed="true"]')?.focus();
+      if (focus) $("calendar").querySelector('[aria-pressed="true"]')?.focus();
       $("mealTitle").textContent = `🍱 ${dateLabel(day)} 급식`;
       $("info").textContent = "급식을 불러오는 중…";
-      $("rawStatus").textContent = "불러오는 중…";
-      $("raw").textContent = "";
       $("sheetStatus").textContent = "";
       $("refresh").hidden = true;
       clearNotice();
@@ -332,47 +402,40 @@
       $("menus").replaceChildren();
       renderHearts();
 
-      const params = new URLSearchParams({
-        Type: "json", ATPT_OFCDC_SC_CODE: "B10", SD_SCHUL_CODE: "7010073",
-        MMEAL_SC_CODE: "2", MLSV_YMD: day
-      });
-
       try {
-        const response = await fetch(`${NEIS}?${params}`, { signal });
-        if (version !== pageVersion) return;
-        $("rawStatus").textContent = `HTTP 상태 코드: ${response.status}`;
+        const params = new URLSearchParams({
+          Type: "json", ATPT_OFCDC_SC_CODE: "B10", SD_SCHUL_CODE: "7010073",
+          MMEAL_SC_CODE: "2", MLSV_YMD: day
+        });
+        const response = await fetch(`${NEIS}?${params}`, { signal: request.signal });
+        if (!response.ok) throw new Error("나이스 연결 오류");
         const data = await response.json();
-        if (version !== pageVersion) return;
-        $("raw").textContent = JSON.stringify(data, null, 2);
-        if (!response.ok) throw new Error("HTTP 오류");
-
+        if (version !== page) return;
         const rows = data.mealServiceDietInfo?.find(part => Array.isArray(part.row))?.row;
         const meal = rows?.find(row => row.MLSV_YMD === day);
         if (!meal) {
           const code = data.RESULT?.CODE;
           $("info").textContent = !code || code === "INFO-200"
             ? "이 날짜에 등록된 점심 급식이 없어요."
-            : `나이스에서 급식 정보를 가져오지 못했어요 (${code}).`;
+            : `급식 정보를 불러오지 못했어요 (${code}).`;
           return;
         }
         const menus = [...new Set(meal.DDISH_NM.split(/<br\s*\/?>/i)
           .map(item => item.replace(/\([0-9.\s]*\)/g, "").trim()).filter(Boolean))];
         if (!menus.length) {
-          $("info").textContent = "이 날짜에 표시할 메뉴가 없어요.";
+          $("info").textContent = "표시할 메뉴가 없어요.";
           return;
         }
         $("info").textContent = isThisWeek(day)
-          ? "이번 주 메뉴예요. 음식 옆 그림은 메뉴 이름으로 만든 일러스트입니다."
-          : "좋아하는 메뉴에 하트를 눌러 주세요.";
+          ? "이번 주 급식이에요. 실제 사진을 등록하지 않은 메뉴에는 일러스트가 나와요."
+          : "좋아하는 메뉴에 하트를 눌러 보세요.";
         drawMenus(day, menus);
+        await refreshHearts(day, version);
       } catch (error) {
-        if (version !== pageVersion || error.name === "AbortError") return;
-        $("info").textContent = "나이스 급식을 불러오지 못했어요. 날짜를 다시 선택해 보세요.";
-        $("rawStatus").textContent += " · 급식 데이터를 처리하지 못했습니다.";
-        return;
+        if (version === page && error.name !== "AbortError") {
+          $("info").textContent = "급식을 불러오지 못했어요. 날짜를 다시 선택해 보세요.";
+        }
       }
-
-      await refreshHearts(day, version);
     }
 
     async function refreshHearts(day, version) {
@@ -380,15 +443,13 @@
       busy = true;
       clearNotice();
       $("refresh").hidden = true;
-      $("sheetStatus").textContent = "시트에서 하트 수를 읽는 중…";
+      $("sheetStatus").textContent = "하트 수를 읽는 중…";
       renderHearts();
       let ok = false;
       try {
         ok = await readHearts(day, version);
-      } catch {
-        // 아래에서 다시 읽기 버튼을 표시한다.
       } finally {
-        if (version === pageVersion) {
+        if (version === page) {
           busy = false;
           if (!ok) counts = null;
           $("sheetStatus").textContent = ok ? "" : "하트 수를 읽지 못했어요.";
@@ -397,31 +458,13 @@
         }
       }
     }
-    $("refresh").onclick = () => refreshHearts(selected, pageVersion);
-
-    function burst(button) {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const rect = button.getBoundingClientRect();
-      for (let i = 0; i < 12; i++) {
-        const spark = document.createElement("span");
-        spark.className = "spark";
-        spark.setAttribute("aria-hidden", "true");
-        spark.textContent = ["❤️", "✨", "🧧"][i % 3];
-        spark.style.left = `${rect.left + rect.width / 2}px`;
-        spark.style.top = `${rect.top}px`;
-        spark.style.setProperty("--dx", `${Math.random() * 150 - 75}px`);
-        spark.style.setProperty("--dy", `${-30 - Math.random() * 95}px`);
-        document.body.append(spark);
-        setTimeout(() => spark.remove(), 750);
-      }
-    }
+    $("refresh").onclick = () => refreshHearts(selected, page);
 
     async function saveHeart(day, menu) {
       if (busy || !counts || day !== selected) return;
-      const version = pageVersion;
+      const version = page;
       busy = true;
       counts[menu] = count(menu) + 1;
-      burst(views.get(menu).button);
       $("sheetStatus").textContent = "하트를 저장하는 중…";
       renderHearts();
 
@@ -429,51 +472,165 @@
       let synced = false;
       try {
         const result = await callSheet({ date: day, menu });
-        if (version !== pageVersion) return;
+        if (version !== page) return;
         saved = Boolean(result.ok);
+        if (saved) clearNotice();
         synced = await readHearts(day, version);
-      } catch {
-        // 저장 성공 여부가 불명확하면 자동 재저장하지 않는다.
       } finally {
-        if (version === pageVersion) {
+        if (version === page) {
           busy = false;
           if (!synced) counts = null;
           $("refresh").hidden = synced;
-          $("sheetStatus").textContent = !saved
-            ? (synced ? "저장 응답을 확인하지 못해 시트의 숫자를 다시 읽었어요." : "저장과 하트 수를 확인하지 못했어요. 먼저 하트 수를 다시 읽어 주세요.")
-            : synced ? "✓ 시트에 저장했어요." : "저장했지만 최신 하트 수를 읽지 못했어요.";
+          $("sheetStatus").textContent = saved
+            ? (synced ? "✓ 시트에 저장했어요." : "저장했지만 최신 숫자를 읽지 못했어요.")
+            : (synced ? "저장 응답을 확인하지 못해 시트 숫자를 다시 읽었어요." : "저장 여부를 확인하지 못했어요. 하트 수를 먼저 다시 읽어 주세요.");
           renderHearts();
         }
       }
     }
 
-    // 화면 뒤에서 복주머니 36개, 금빛 장식 12개를 떨어뜨린다.
-    for (let i = 0; i < 48; i++) {
+    // 새해 장식: 복주머니를 중심으로 배경에 52개의 파티클을 배치한다.
+    for (let i = 0; i < 52; i++) {
       const piece = document.createElement("span");
       piece.className = "fall";
-      piece.textContent = i % 4 === 0 ? (i % 8 === 0 ? "✨" : "福") : "🧧";
+      piece.textContent = i % 5 === 0 ? "✨" : i % 7 === 0 ? "福" : "🧧";
       piece.style.left = `${Math.random() * 98}%`;
-      piece.style.fontSize = `${13 + Math.random() * 17}px`;
-      piece.style.color = "#ffda79";
+      piece.style.color = "#ffd675";
       piece.style.opacity = `${.25 + Math.random() * .45}`;
-      piece.style.animationDuration = `${6 + Math.random() * 8}s`;
-      piece.style.animationDelay = `${-Math.random() * 14}s`;
+      piece.style.fontSize = `${13 + Math.random() * 16}px`;
+      piece.style.animationDuration = `${7 + Math.random() * 8}s`;
+      piece.style.animationDelay = `${-Math.random() * 15}s`;
       piece.style.setProperty("--drift", `${Math.random() * 100 - 50}px`);
       $("particles").append(piece);
     }
 
-    // Web Audio로 만든 짧은 새해 멜로디와 낮은 반주. 음원 파일은 필요 없다.
-    const melody = [
-      [72, 1], [76, 1], [79, 1], [81, 1], [79, 2], [76, 2],
-      [74, 1], [77, 1], [79, 1], [83, 1], [81, 2], [79, 2],
-      [76, 1], [79, 1], [84, 1], [86, 1], [84, 2], [81, 2],
-      [79, 1], [77, 1], [76, 1], [74, 1], [72, 3], [null, 1]
-    ];
-    const beat = .32;
+    // 페널티킥: 입력을 골대 위 좌표로 바꾸고, 골대 경계와 골키퍼 범위를 비교한다.
+    const LIMIT = 5;
+    const START = { x: 180, y: 193 };
+    let attempts = 0;
+    let goals = 0;
+    let results = [];
+    let shooting = false;
+    let frame = 0;
+
+    function shotTarget() {
+      const aim = Number($("aim").value);
+      const power = Number($("power").value);
+      return { aim, power, x: 180 + aim * 1.27, y: 174 - 1.55 * power };
+    }
+
+    function moveBall(x, y) {
+      $("ball").setAttribute("x", x);
+      $("ball").setAttribute("y", y);
+    }
+
+    function placeKeeper(x) {
+      $("keeper").setAttribute("transform", `translate(${x} 112)`);
+    }
+
+    function preview() {
+      const { aim, power, x, y } = shotTarget();
+      $("aimValue").textContent = aim === 0 ? "가운데" : `${aim < 0 ? "왼쪽" : "오른쪽"} ${Math.abs(aim)}`;
+      $("powerValue").textContent = `${power}%`;
+      $("aim").setAttribute("aria-valuetext", $("aimValue").textContent);
+      $("guide").setAttribute("d", `M${START.x} ${START.y} Q${(START.x + x) / 2} ${y - 18} ${x} ${y}`);
+      $("target").setAttribute("cx", x);
+      $("target").setAttribute("cy", y);
+    }
+    $("aim").oninput = preview;
+    $("power").oninput = preview;
+
+    function updateGame() {
+      $("score").textContent = `성공 ${goals}골 · 시도 ${attempts}/${LIMIT}  |  ${
+        Array.from({ length: LIMIT }, (_, i) => results[i] || "▫️").join(" ")
+      }`;
+      $("aim").disabled = $("power").disabled = $("shoot").disabled = shooting || attempts >= LIMIT;
+      $("guide").style.visibility = $("target").style.visibility = shooting || attempts >= LIMIT ? "hidden" : "visible";
+    }
+
+    function finishShot(outcome, message) {
+      attempts++;
+      if (outcome === "goal") goals++;
+      results.push({ goal: "⚽", save: "🧤", miss: "❌" }[outcome]);
+      shooting = false;
+      $("shotStatus").textContent = attempts === LIMIT
+        ? `${message} 경기 종료! 5번 중 ${goals}골. ‘처음부터’를 누르면 다시 도전할 수 있어요.`
+        : message;
+      moveBall(START.x, START.y);
+      placeKeeper(180);
+      updateGame();
+    }
+
+    $("shoot").onclick = () => {
+      if (shooting || attempts >= LIMIT) return;
+      const { x, y, power } = shotTarget();
+      const keeperX = [108, 180, 252][Math.floor(Math.random() * 3)];
+      const saveRange = power < 55 ? 39 : 28;
+      let outcome = "goal";
+      let message = "⚽ 골! 방향과 힘이 잘 맞았어요.";
+      if (x < 72 || x > 288) {
+        outcome = "miss";
+        message = "❌ 골대 옆으로 빗나갔어요. 방향을 가운데 쪽으로 조금 좁혀 보세요.";
+      } else if (y < 50) {
+        outcome = "miss";
+        message = "❌ 크로스바 위로 넘어갔어요. 힘을 조금 줄여 보세요.";
+      } else if (power < 26) {
+        outcome = "miss";
+        message = "❌ 슛이 골대까지 가지 못했어요. 힘을 더 줘 보세요.";
+      } else if (Math.abs(x - keeperX) <= saveRange && y >= 78) {
+        outcome = "save";
+        message = "🧤 선방! 다음에는 반대쪽을 노리거나 힘을 조금 높여 보세요.";
+      }
+
+      shooting = true;
+      updateGame();
+      $("shotStatus").textContent = "공이 날아가는 중…";
+      const endX = power < 26 ? START.x + (x - START.x) * .55 : x;
+      const endY = power < 26 ? 156 : y;
+      if (reducedMotion.matches) {
+        finishShot(outcome, message);
+        return;
+      }
+
+      const start = performance.now();
+      const duration = 1040 - power * 5;
+      function animate(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const controlX = (START.x + endX) / 2;
+        const controlY = endY - 18;
+        const u = 1 - t;
+        moveBall(u * u * START.x + 2 * u * t * controlX + t * t * endX,
+          u * u * START.y + 2 * u * t * controlY + t * t * endY);
+        const dive = Math.min(1, Math.max(0, (t - .15) / .75));
+        placeKeeper(180 + (keeperX - 180) * dive);
+        if (t < 1) frame = requestAnimationFrame(animate);
+        else finishShot(outcome, message);
+      }
+      frame = requestAnimationFrame(animate);
+    };
+
+    function resetGame() {
+      cancelAnimationFrame(frame);
+      attempts = goals = 0;
+      results = [];
+      shooting = false;
+      $("aim").value = 0;
+      $("power").value = 62;
+      moveBall(START.x, START.y);
+      placeKeeper(180);
+      preview();
+      updateGame();
+      $("shotStatus").textContent = "첫 슛은 힘을 60~75% 사이로 맞추고 모서리 쪽을 노려 보세요.";
+    }
+    $("reset").onclick = resetGame;
+
+    // Web Audio로 새해 멜로디를 재생한다. 외부 음원은 사용하지 않는다.
+    const melody = [72, 76, 79, 81, 79, 76, 74, 77, 79, 83, 81, 79,
+      76, 79, 84, 86, 84, 81, 79, 77, 76, 74, 72, null];
     let audio, master, timer;
     let playing = false;
-    let starting = false;
-    let step = 0, beatNumber = 0, nextNote = 0;
+    let nextNote = 0;
+    let noteIndex = 0;
     const voices = new Set();
 
     function applyVolume() {
@@ -482,85 +639,76 @@
     }
     $("volume").oninput = applyVolume;
 
-    function tone(note, start, length, level, type) {
-      const oscillator = audio.createOscillator();
-      const envelope = audio.createGain();
-      oscillator.type = type;
-      oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
-      envelope.gain.setValueAtTime(.001, start);
-      envelope.gain.exponentialRampToValueAtTime(level, start + .025);
-      envelope.gain.exponentialRampToValueAtTime(.001, start + length);
-      oscillator.connect(envelope);
-      envelope.connect(master);
-      voices.add(oscillator);
-      oscillator.onended = () => {
-        voices.delete(oscillator);
-        oscillator.disconnect();
-        envelope.disconnect();
+    function tone(note, start, length, level, wave) {
+      const osc = audio.createOscillator();
+      const env = audio.createGain();
+      osc.type = wave;
+      osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
+      env.gain.setValueAtTime(.001, start);
+      env.gain.exponentialRampToValueAtTime(level, start + .025);
+      env.gain.exponentialRampToValueAtTime(.001, start + length);
+      osc.connect(env);
+      env.connect(master);
+      voices.add(osc);
+      osc.onended = () => {
+        voices.delete(osc);
+        osc.disconnect();
+        env.disconnect();
       };
-      oscillator.start(start);
-      oscillator.stop(start + length + .025);
+      osc.start(start);
+      osc.stop(start + length);
     }
 
-    function scheduleMusic() {
+    function schedule() {
       if (!playing) return;
       if (nextNote < audio.currentTime) nextNote = audio.currentTime + .03;
-      while (nextNote < audio.currentTime + .18) {
-        const [note, duration] = melody[step];
-        if (note !== null) tone(note, nextNote, beat * duration * .88, .23, "triangle");
-        if (beatNumber % 4 === 0) {
-          const bass = [48, 45, 53, 55, 48, 45, 55, 48][Math.floor(beatNumber / 4)];
-          tone(bass, nextNote, beat * 1.9, .15, "sine");
+      while (nextNote < audio.currentTime + .15) {
+        const note = melody[noteIndex];
+        if (note !== null) tone(note, nextNote, .25, .22, "triangle");
+        if (noteIndex % 4 === 0) {
+          tone([48, 45, 53, 55, 48, 55][Math.floor(noteIndex / 4)], nextNote, .48, .14, "sine");
         }
-        nextNote += beat * duration;
-        beatNumber = (beatNumber + duration) % 32;
-        step = (step + 1) % melody.length;
+        nextNote += .30;
+        noteIndex = (noteIndex + 1) % melody.length;
       }
-    }
-
-    function updateMusicButton() {
-      $("music").textContent = playing ? "■ 새해 음악 정지" : "▶ 새해 음악 재생";
-      $("music").setAttribute("aria-pressed", String(playing));
     }
 
     $("music").onclick = async () => {
-      if (starting) return;
-      if (playing) {
-        playing = false;
-        clearInterval(timer);
-        for (const oscillator of voices) oscillator.stop();
-        updateMusicButton();
-        return;
-      }
-      starting = true;
-      $("music").disabled = true;
+      const button = $("music");
+      button.disabled = true;
       $("musicStatus").textContent = "";
       try {
-        if (!audio) {
-          const Audio = window.AudioContext || window.webkitAudioContext;
-          if (!Audio) throw new Error("Web Audio 미지원");
-          audio = new Audio();
-          master = audio.createGain();
-          master.connect(audio.destination);
+        if (playing) {
+          playing = false;
+          clearInterval(timer);
+          for (const osc of voices) osc.stop();
+        } else {
+          if (!audio) {
+            const Audio = window.AudioContext || window.webkitAudioContext;
+            if (!Audio) throw new Error("오디오 미지원");
+            audio = new Audio();
+            master = audio.createGain();
+            master.connect(audio.destination);
+          }
+          await audio.resume();
+          applyVolume();
+          noteIndex = 0;
+          nextNote = audio.currentTime + .04;
+          playing = true;
+          schedule();
+          timer = setInterval(schedule, 50);
         }
-        await audio.resume();
-        applyVolume();
-        step = 0;
-        beatNumber = 0;
-        nextNote = audio.currentTime + .05;
-        playing = true;
-        scheduleMusic();
-        timer = setInterval(scheduleMusic, 50);
       } catch {
         playing = false;
         $("musicStatus").textContent = "이 브라우저에서 음악을 재생하지 못했어요.";
       } finally {
-        starting = false;
-        $("music").disabled = false;
-        updateMusicButton();
+        button.textContent = playing ? "■ 음악 정지" : "▶ 새해 음악";
+        button.setAttribute("aria-pressed", String(playing));
+        button.disabled = false;
       }
     };
 
+    resetGame();
     selectDay(selected);
   </script>
 </body>
