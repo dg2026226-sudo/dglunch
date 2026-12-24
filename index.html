@@ -5,14 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>두근두근 급식실</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
-    button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: wait; }
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px 16px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #b30000, #e0262f 50%, #8b0000) fixed; }
+    h1 { color: #ffe08a; text-align: center; text-shadow: 0 3px 0 #700; margin-bottom: 8px; }
+    #info { color: #fff; text-align: center; }
+    #menus { background: #fff8e7; border: 4px double #d4a017; border-radius: 18px; padding: 8px 14px; box-shadow: 0 10px 30px #0006; }
+    .item { padding: 10px 0; border-bottom: 1px dashed #d4a017; }
+    .item:last-child { border-bottom: none; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .name { flex: 1; font-weight: bold; color: #7a0000; }
+    button { font-size: 16px; padding: 6px 12px; border-radius: 20px; border: 2px solid #d4a017; background: #c8102e; color: #fff; cursor: pointer; white-space: nowrap; }
+    button:active { transform: scale(0.92); }
+    button:disabled { opacity: 0.6; }
+    .lucky { background: #ffe08a; color: #7a0000; }
+    .bar { height: 6px; margin-top: 7px; background: #f3ddc0; border-radius: 3px; overflow: hidden; }
+    .fill { height: 100%; width: 0; background: linear-gradient(90deg, #d4a017, #c8102e); transition: width 0.3s; }
+    .fortune { color: #a05a00; font-size: 14px; }
+    .fortune:not(:empty) { margin-top: 6px; }
+    .pop, .fall { position: fixed; pointer-events: none; }
+    .pop { animation: pop 0.8s ease-out forwards; }
+    .fall { top: -40px; color: #ffe08a; opacity: 0.6; animation: fall linear infinite; }
+    @keyframes pop { to { transform: translate(var(--x), var(--y)) scale(1.6); opacity: 0; } }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
   </style>
 </head>
 <body>
-  <h1>두근두근 급식실</h1>
+  <h1>🎍 두근두근 급식실 🎍</h1>
   <p id="info">오늘 메뉴를 불러오는 중…</p>
   <div id="menus"></div>
 
@@ -44,7 +61,7 @@
     const DAY = 24 * 60 * 60 * 1000;
     const ymd = date => date.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
 
-    // 오늘 급식이 없으면 최근 급식을 찾는다.
+    // 오늘 급식을 찾는다. 오늘 급식이 없으면(주말 · 방학) 1주씩 거슬러 올라가 가장 최근 급식을 찾는다
     async function getMeal() {
       for (let week = 0; week < 15; week++) {
         const end = new Date(Date.now() - 7 * week * DAY);
@@ -53,99 +70,125 @@
           MLSV_FROM_YMD: ymd(new Date(end.getTime() - 6 * DAY)), MLSV_TO_YMD: ymd(end),
         });
         const data = await (await fetch(NEIS + "?" + params)).json();
-        if (!data.mealServiceDietInfo) continue;
-        const row = data.mealServiceDietInfo[1].row.at(-1);
-        const menus = row.DDISH_NM.split("<br/>")
-          .map(item => item.replace(/\([0-9.\s]*\)/g, "").trim())
-          .filter(Boolean);
-        return { day: row.MLSV_YMD, menus };
+        if (!data.mealServiceDietInfo) continue;                // 이 주에는 급식이 없다
+        const row = data.mealServiceDietInfo[1].row.at(-1);     // 날짜순으로 오므로 마지막 줄이 가장 최근
+        // 메뉴는 <br/>로 이어져 온다. 나누고, 뒤의 (알레르기 번호)를 지운다
+        const menus = row.DDISH_NM.split("<br/>").map(item => item.replace(/\([0-9.\s]*\)/g, "").trim()).filter(item => item);
+        return { day: row.MLSV_YMD, menus: menus };
       }
       return null;
     }
 
+    // 화면에 보일 안내: 오늘 급식이 아니면 며칠 급식인지 알려 준다
     function label(day) {
       const date = `${Number(day.slice(4, 6))}월 ${Number(day.slice(6, 8))}일`;
-      return day === ymd(new Date())
-        ? `오늘(${date}) 점심입니다.`
-        : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
+      return day === ymd(new Date()) ? `오늘(${date}) 점심입니다.` : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
     }
 
-    async function readCounts(day) {
+    let hearts = null;   // 메뉴별 하트 수 (아직 못 읽었으면 null)
+    let version = 0;     // 누를 때마다 증가. 늦게 도착한 옛날 값이 덮어쓰지 않게 한다
+    const views = {};    // 메뉴별 화면 요소
+
+    const FORTUNES = [
+      "새해 복이 국물처럼 넘쳐요! 🍲",
+      "오늘은 질문 하나가 큰 깨달음이 돼요 ✨",
+      "헷갈리던 문제가 술술 풀릴 기운! 📚",
+      "꾸준함이 빛나는 하루예요 🌅",
+      "급식 든든히 먹으면 집중력 상승! 💪"
+    ];
+
+    // 숫자, 게이지, 왕관만 고친다 (화면 전체를 다시 그리지 않아 빠르다)
+    function update() {
+      const max = Math.max(0, ...Object.keys(views).map(menu => Number(hearts?.[menu] || 0)));
+      for (const [menu, view] of Object.entries(views)) {
+        const count = Number(hearts?.[menu] || 0);
+        view.button.textContent = `❤️ ${hearts ? count : "?"}`;
+        view.name.textContent = (max > 0 && count === max ? "👑 " : "") + menu;
+        view.fill.style.width = max ? `${(count / max) * 100}%` : "0";
+      }
+    }
+
+    async function loadHearts(day) {
+      const startVersion = version;
       const result = await callSheet({ date: day });
-      return result.ok ? result.counts : null;
+      if (result.ok && startVersion === version) hearts = result.counts;
+      update();
     }
 
-    function draw(meal, initialCounts) {
+    // 누른 자리에서 하트가 터지는 효과
+    function burst(button) {
+      const box = button.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        const piece = document.createElement("span");
+        piece.className = "pop";
+        piece.textContent = ["❤️", "✨", "🧧"][i % 3];
+        piece.style.left = `${box.left + box.width / 2}px`;
+        piece.style.top = `${box.top}px`;
+        piece.style.setProperty("--x", `${Math.random() * 160 - 80}px`);
+        piece.style.setProperty("--y", `${Math.random() * -120}px`);
+        document.body.append(piece);
+        setTimeout(() => piece.remove(), 800);
+      }
+    }
+
+    async function press(day, menu) {
+      version++;
+      burst(views[menu].button);
+      if (hearts) hearts[menu] = Number(hearts[menu] || 0) + 1;   // 화면에 먼저 반영
+      update();
+      const result = await callSheet({ date: day, menu: menu });
+      if (!result.ok && hearts) {                                 // 저장 실패면 되돌린다
+        hearts[menu]--;
+        update();
+      }
+      loadHearts(day);                                            // 기다리지 않고 뒤에서 최신 값 확인
+    }
+
+    function draw(day, menus) {
       const box = document.getElementById("menus");
-      box.replaceChildren();
-      const buttons = [];
-
-      function updateButtons(counts) {
-        for (const { menu, button } of buttons) {
-          const count = counts == null
-            ? "—"
-            : (Object.hasOwn(counts, menu) ? counts[menu] : 0);
-          button.textContent = `❤️ ${count}`;
-          button.setAttribute("aria-label", `${menu} 하트: ${count === "—" ? "개수 확인 불가" : `${count}개`}`);
-        }
-      }
-
-      for (const menu of meal.menus) {
-        const row = document.createElement("div");
-        row.className = "row";
-
-        const name = document.createElement("span");
+      box.innerHTML = "";
+      for (const menu of menus) {
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = `
+          <div class="row">
+            <span class="name"></span>
+            <button class="lucky" title="복주머니 운세">🧧 운세</button>
+            <button class="heart" disabled>❤️ …</button>
+          </div>
+          <div class="bar"><div class="fill"></div></div>
+          <div class="fortune"></div>`;
+        const name = item.querySelector(".name");
+        const button = item.querySelector(".heart");
         name.textContent = menu;
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.addEventListener("click", async () => {
-          // 저장뿐 아니라 최신 개수를 읽는 동안에도 중복 클릭을 막는다.
-          for (const entry of buttons) entry.button.disabled = true;
-
-          try {
-            const saved = await callSheet({ date: meal.day, menu });
-            if (!saved.ok) {
-              updateButtons(null);
-              return;
-            }
-            updateButtons(await readCounts(meal.day));
-          } finally {
-            for (const entry of buttons) entry.button.disabled = false;
-          }
-        });
-
-        buttons.push({ menu, button });
-        row.append(name, button);
-        box.append(row);
+        button.onclick = () => press(day, menu);
+        item.querySelector(".lucky").onclick = () => {
+          item.querySelector(".fortune").textContent = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+        };
+        views[menu] = { name, button, fill: item.querySelector(".fill") };
+        box.append(item);
       }
-
-      updateButtons(initialCounts);
     }
 
-    async function init() {
+    // 배경에 떨어지는 복(福)
+    for (let i = 0; i < 14; i++) {
+      const piece = document.createElement("span");
+      piece.className = "fall";
+      piece.textContent = i % 2 ? "福" : "✿";
+      piece.style.left = `${Math.random() * 95}vw`;
+      piece.style.animationDuration = `${6 + Math.random() * 6}s`;
+      piece.style.animationDelay = `${-Math.random() * 12}s`;
+      document.body.append(piece);
+    }
+
+    getMeal().then(async meal => {
       const info = document.getElementById("info");
-      let meal;
-
-      try {
-        meal = await getMeal();
-      } catch {
-        info.textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요.";
-        return;
-      }
-
-      if (!meal) {
-        info.textContent = "급식을 찾지 못했습니다.";
-        return;
-      }
-
-      info.textContent = label(meal.day) + " 하트 수를 불러오는 중…";
-      const counts = await readCounts(meal.day);
-      draw(meal, counts);
+      if (!meal) { info.textContent = "급식을 찾지 못했습니다."; return; }
       info.textContent = label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요.";
-    }
-
-    init();
+      draw(meal.day, meal.menus);          // 메뉴를 먼저 보여 주고
+      await loadHearts(meal.day);          // 하트 수를 읽어 온다
+      for (const view of Object.values(views)) view.button.disabled = false;
+    }).catch(() => { document.getElementById("info").textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요."; });
   </script>
 </body>
 </html>
