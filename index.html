@@ -5,82 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>두근두근 급식실 · 새해 특집</title>
   <style>
-    :root {
-      --red: #a81536;
-      --dark: #62152a;
-      --gold: #ffd675;
-      --cream: #fff9ed;
-    }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 18px 12px 40px;
-      font-family: system-ui, sans-serif;
-      color: var(--dark);
-      background: radial-gradient(ellipse at top, #e83b4e, #970f2f 55%, #54081c);
-    }
-    main { position: relative; max-width: 700px; margin: auto; }
+    body { margin: 0; min-height: 100vh; padding: 18px 12px 40px; font-family: system-ui, sans-serif; color: #62152a; background: radial-gradient(ellipse at top, #e83b4e, #970f2f 55%, #54081c) fixed; }
+    main { position: relative; max-width: 720px; margin: auto; }
     header { padding: 40px 8px 16px; text-align: center; color: #fff5df; }
-    h1 { font-size: clamp(25px, 6vw, 42px); color: var(--gold); margin: 0; }
+    h1 { font-size: clamp(25px, 6vw, 42px); color: #ffd675; margin: 0; }
     h2 { font-size: 1.2rem; margin: 0 0 10px; }
-    p { margin: 8px 0; }
     button, summary { cursor: pointer; }
-    button {
-      font: inherit; color: var(--dark); background: #fff4d8;
-      border: 1px solid #c99743; border-radius: 10px; padding: 7px 10px;
-    }
+    button { font: inherit; color: #62152a; background: #fff4d8; border: 1px solid #c99743; border-radius: 10px; padding: 7px 10px; }
     button:disabled { opacity: .55; cursor: default; }
-    :focus-visible { outline: 3px solid #2355bd; outline-offset: 2px; }
-    .card {
-      background: var(--cream); border: 2px solid #e8b755; border-radius: 17px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 24px #39061855;
-    }
+    .card { background: #fff9ed; border: 2px solid #e8b755; border-radius: 17px; padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 24px #39061855; }
     .settings { position: absolute; right: 0; top: 0; z-index: 3; }
-    .settings summary {
-      width: max-content; margin-left: auto; padding: 6px 10px;
-      background: var(--gold); border-radius: 10px; font-weight: 700;
-    }
+    .settings summary { width: max-content; margin-left: auto; padding: 6px 10px; background: #ffd675; border-radius: 10px; font-weight: 700; }
     .settings .card { margin-top: 5px; width: min(230px, 86vw); }
-    .settings label { display: block; margin-top: 10px; }
-    input[type="range"] { width: 100%; accent-color: var(--red); }
+    .settings input { width: 100%; }
     .month { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-    .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .weekday { text-align: center; font-size: .85rem; padding: 8px 0; }
-    .date { padding: 6px 0; min-height: 36px; }
-    .date[aria-current="date"] { border: 2px solid var(--red); }
-    .date[aria-pressed="true"], .heart, #shoot { background: var(--red); color: white; }
-    #champion { background: linear-gradient(120deg, var(--gold), #fff5d8); }
+    .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; margin-top: 8px; }
+    .date { padding: 6px 0; }
+    .date[aria-pressed="true"], .heart, #shoot { background: #a81536; color: #fff; }
+    #champion { background: linear-gradient(120deg, #ffd675, #fff5d8); }
     #sheetNotice { z-index: 5; }
     .item { padding: 9px 0; border-bottom: 1px dashed #dfba79; }
-    .item:last-child { border-bottom: 0; }
     .row { display: flex; align-items: center; gap: 7px; }
     .name { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
-    .heart, .luck { flex: none; white-space: nowrap; }
-    .food {
-      flex: none; width: 46px; height: 46px; object-fit: cover;
-      border-radius: 12px; border: 1px solid #e2bd72; background: #fff0c5;
-    }
-    span.food { display: grid; place-items: center; font-size: 25px; }
-    .bar { margin-top: 6px; background: #f2e1c8; border-radius: 10px; overflow: hidden; }
-    .fill { height: 5px; background: linear-gradient(90deg, #d69a18, var(--red)); }
-    .fortune { background: #fff0cf; border-radius: 10px; padding: 9px 11px; margin-top: 8px; }
-    .fortune p { font-size: .9rem; }
+    .heart, .luck { white-space: nowrap; }
+    .food { flex: none; width: 46px; height: 46px; object-fit: cover; border-radius: 12px; background: #fff0c5; display: grid; place-items: center; font-size: 25px; }
+    .fortune { background: #fff0cf; border-radius: 10px; padding: 4px 11px; margin-top: 8px; font-size: .9rem; }
     #particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
     .fall { position: absolute; top: -40px; animation: fall linear infinite; }
-    @keyframes fall {
-      to { transform: translate(var(--drift), calc(100vh + 65px)) rotate(340deg); }
-    }
-    #pitch {
-      display: block; width: 100%; max-width: 540px; height: auto; margin: 10px auto;
-      border-radius: 12px; background: #146443;
-    }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .controls label { display: block; font-weight: 700; }
-    .ticks { display: flex; justify-content: space-between; font-size: .75rem; }
-    #shotStatus { min-height: 3em; }
-    #score { font-weight: 700; }
-    @media (max-width: 420px) { .controls { grid-template-columns: 1fr; } }
+    @keyframes fall { to { transform: translateY(calc(100vh + 65px)) rotate(340deg); } }
+    #gameCard { background: #101a33; color: #fff; }
+    #pitch { display: block; width: 100%; border-radius: 12px; touch-action: none; cursor: crosshair; }
+    .meter { position: relative; height: 20px; margin: 10px 0; border-radius: 10px; overflow: hidden; background: linear-gradient(90deg, #f0b72f 60%, #25b866 60% 80%, #e53950 80%); }
+    #needle { position: absolute; top: 0; width: 5px; height: 100%; background: #fff; box-shadow: 0 0 8px #000; transform: translateX(-50%); }
+    #shoot { font-weight: 700; padding: 10px 22px; }
     @media (prefers-reduced-motion: reduce) { #particles { display: none; } }
   </style>
 </head>
@@ -90,19 +48,15 @@
     <details class="settings">
       <summary>⚙ 설정</summary>
       <div class="card">
-        <button id="music" type="button" aria-pressed="false">▶ 새해 음악</button>
-        <label for="volume">음량 <output id="volumeValue" for="volume">25%</output></label>
-        <input id="volume" type="range" min="0" max="100" value="25">
-        <p id="musicStatus" role="status"></p>
+        <button id="music" type="button">▶ 새해 음악</button>
+        <p><label for="volume">음량</label><input id="volume" type="range" min="0" max="100" value="25"></p>
       </div>
     </details>
-
     <header>
       <h1>🧧 두근두근 급식실</h1>
       <p>당곡고등학교 · 새해 복 많이 받으세요!</p>
     </header>
-
-    <section class="card" aria-label="급식 달력">
+    <section class="card">
       <div class="month">
         <button id="prev" type="button" aria-label="이전 달">◀</button>
         <strong id="monthTitle"></strong>
@@ -111,57 +65,26 @@
       </div>
       <div id="calendar" class="grid"></div>
     </section>
-
-    <section id="champion" class="card" hidden aria-live="polite">
-      <h2>👑 선택한 날의 인기 1위</h2>
+    <section id="champion" class="card" hidden>
+      <h2>👑 인기 1위</h2>
       <p id="winner"></p>
     </section>
-
-    <section class="card" aria-labelledby="mealTitle">
+    <section class="card">
       <h2 id="mealTitle">🍱 급식 메뉴</h2>
-      <p id="info" role="status">급식을 불러오는 중…</p>
+      <p id="info" role="status"></p>
       <p id="sheetStatus" role="status"></p>
       <button id="refresh" type="button" hidden>하트 수 다시 읽기</button>
       <div id="menus"></div>
     </section>
-
-    <section class="card" aria-labelledby="gameTitle">
-      <h2 id="gameTitle">⚽ 새해 페널티킥 챌린지</h2>
-      <p>방향과 힘을 정하고 5번 차 보세요. 점선은 예상 슛 경로예요.</p>
-      <p id="score" aria-live="polite"></p>
-      <svg id="pitch" viewBox="0 0 360 220" aria-hidden="true">
-        <defs>
-          <pattern id="net" width="12" height="12" patternUnits="userSpaceOnUse">
-            <path d="M0 0H12M0 0V12" stroke="#fff" stroke-opacity=".36"/>
-          </pattern>
-        </defs>
-        <path d="M0 145H360M24 145L0 216M336 145L360 216" fill="none" stroke="#fff" opacity=".45"/>
-        <rect x="64" y="42" width="232" height="103" fill="url(#net)" stroke="white" stroke-width="4"/>
-        <path id="guide" fill="none" stroke="#ffe28c" stroke-width="2" stroke-dasharray="5 5"/>
-        <circle id="target" r="7" fill="none" stroke="#ffe28c" stroke-width="2"/>
-        <g id="keeper">
-          <circle cy="-29" r="8" fill="#ffe0a0"/>
-          <path d="M-23-14H23M0-19V3M0 2L-13 17M0 2L13 17"
-                stroke="#ffd535" stroke-width="8" stroke-linecap="round"/>
-        </g>
-        <text id="ball" text-anchor="middle" dominant-baseline="central" font-size="23">⚽</text>
-      </svg>
-
-      <div class="controls">
-        <div>
-          <label for="aim">방향 <output id="aimValue" for="aim"></output></label>
-          <input id="aim" type="range" min="-100" max="100" value="0">
-          <div class="ticks"><span>왼쪽</span><span>가운데</span><span>오른쪽</span></div>
-        </div>
-        <div>
-          <label for="power">힘 <output id="powerValue" for="power"></output></label>
-          <input id="power" type="range" min="10" max="100" value="62">
-          <div class="ticks"><span>약하게</span><span>강하게</span></div>
-        </div>
-      </div>
-      <p id="shotStatus" role="status"></p>
-      <button id="shoot" type="button">⚽ 슛!</button>
+    <section id="gameCard" class="card">
+      <h2>🏆 새해 페널티킥 챔피언십</h2>
+      <p>① 골대를 눌러 조준 → ② 게이지 시작 → ③ 초록에서 슛! (키보드: 방향키, Enter)</p>
+      <p id="score"></p>
+      <canvas id="pitch" width="720" height="450" tabindex="0" aria-label="페널티킥 경기장. 방향키로 조준하고 Enter로 찹니다."></canvas>
+      <div class="meter"><div id="needle"></div></div>
+      <button id="shoot" type="button"></button>
       <button id="reset" type="button">처음부터</button>
+      <p id="shotStatus" role="status"></p>
     </section>
   </main>
 
@@ -189,523 +112,420 @@
       return { counts: {}, ...result };
     }
 
-    // 실제 사진을 넣으려면 날짜와 메뉴 이름을 맞추고 사진의 데이터 URL을 붙여 넣으세요.
-    // 예시 형식: ["20261224|현미밥", "data:image/jpeg;base64,여기에_사진_데이터"]
-    // 사진 데이터가 없어도 이번 주에는 음식 일러스트가 표시됩니다.
-    const MEAL_PHOTOS = new Map([]);
-
     const $ = id => document.getElementById(id);
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const DAY = 86400000;
-    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
-    const todayKey = () => new Date()
-      .toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
-    const key = date => date.toISOString().slice(0, 10).replaceAll("-", "");
-    const fromKey = day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8)));
-    const dateLabel = day => `${+day.slice(0, 4)}년 ${+day.slice(4, 6)}월 ${+day.slice(6, 8)}일`;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-    let selected = todayKey();
-    let month = fromKey(selected);
-    let page = 0;
-    let request;
-    let busy = false;
-    let counts = null;
+    // ───── 급식 · 달력 · 하트 ─────
+    // 실제 사진은 ["20261224|현미밥", "data:image/jpeg;base64,..."] 형식으로 넣는다
+    const MEAL_PHOTOS = new Map([]);
+    const todayKey = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
+    const key = date => date.toISOString().slice(0, 10).replaceAll("-", "");
+    const fromKey = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6)));
+    let selected = todayKey(), month = fromKey(selected), page = 0, counts = null, busy = false;
     const views = new Map();
 
     function isThisWeek(day) {
-      const today = fromKey(todayKey());
-      const monday = +today - ((today.getUTCDay() + 6) % 7) * DAY;
-      const time = +fromKey(day);
-      return time >= monday && time < monday + 7 * DAY;
+      const t = fromKey(todayKey());
+      const diff = (fromKey(day) - t) / 86400000 + (t.getUTCDay() + 6) % 7;
+      return diff >= 0 && diff < 7;
     }
 
     function drawCalendar() {
-      const year = month.getUTCFullYear();
-      const m = month.getUTCMonth();
-      const grid = $("calendar");
-      const today = todayKey();
-      $("monthTitle").textContent = `${year}년 ${m + 1}월`;
-      grid.replaceChildren();
-      for (const label of ["일", "월", "화", "수", "목", "금", "토"]) {
-        const cell = document.createElement("span");
-        cell.className = "weekday";
-        cell.textContent = label;
-        grid.append(cell);
-      }
-      const offset = new Date(Date.UTC(year, m, 1)).getUTCDay();
-      for (let i = 0; i < offset; i++) grid.append(document.createElement("span"));
-      const last = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
-      for (let d = 1; d <= last; d++) {
-        const day = key(new Date(Date.UTC(year, m, d)));
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "date";
-        button.textContent = d;
-        button.setAttribute("aria-label", dateLabel(day));
-        button.setAttribute("aria-pressed", String(day === selected));
-        if (day === today) button.setAttribute("aria-current", "date");
-        button.onclick = () => selectDay(day, true);
-        grid.append(button);
+      const y = month.getUTCFullYear(), m = month.getUTCMonth();
+      $("monthTitle").textContent = `${y}년 ${m + 1}월`;
+      $("calendar").replaceChildren();
+      const blank = text => { const s = document.createElement("span"); s.textContent = text; $("calendar").append(s); };
+      [..."일월화수목금토"].forEach(blank);
+      for (let i = new Date(Date.UTC(y, m, 1)).getUTCDay(); i > 0; i--) blank("");
+      for (let d = 1; d <= new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); d++) {
+        const day = key(new Date(Date.UTC(y, m, d)));
+        const b = document.createElement("button");
+        b.className = "date";
+        b.textContent = d;
+        b.setAttribute("aria-pressed", day === selected);
+        b.onclick = () => selectDay(day);
+        $("calendar").append(b);
       }
     }
-
-    function moveMonth(delta) {
-      month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + delta, 1));
-      drawCalendar();
-    }
+    const moveMonth = n => { month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + n, 1)); drawCalendar(); };
     $("prev").onclick = () => moveMonth(-1);
     $("next").onclick = () => moveMonth(1);
-    $("today").onclick = () => {
-      month = fromKey(todayKey());
-      selectDay(todayKey());
-    };
+    $("today").onclick = () => { month = fromKey(todayKey()); selectDay(todayKey()); };
 
     function foodPicture(day, menu) {
-      const art = document.createElement("span");
-      art.className = "food";
-      art.setAttribute("aria-hidden", "true");
-      const icons = [
-        [/돈까스|돈가스|치킨|닭|튀김/, "🍗"], [/국수|우동|면|파스타/, "🍜"],
-        [/국|찌개|탕|스프/, "🥣"], [/밥/, "🍚"], [/김치|샐러드|나물/, "🥗"],
-        [/갈비|불고기|고기/, "🥩"], [/생선|고등어|연어|어묵/, "🐟"],
-        [/빵|케이크|쿠키/, "🍰"], [/우유|주스|요구르트/, "🥛"],
-        [/사과|딸기|귤|과일/, "🍎"]
-      ];
-      art.textContent = icons.find(([pattern]) => pattern.test(menu))?.[1] || "🍽️";
+      const icons = [[/돈까스|돈가스|치킨|닭|튀김/, "🍗"], [/국수|우동|면|파스타|스파게티/, "🍜"], [/국|찌개|탕|스프/, "🥣"], [/밥/, "🍚"], [/김치|샐러드|나물|무침/, "🥗"], [/갈비|불고기|고기/, "🥩"], [/생선|고등어|연어|어묵/, "🐟"], [/빵|케이크|쿠키/, "🍰"], [/우유|주스|요구르트/, "🥛"], [/사과|딸기|귤|과일/, "🍎"]];
       const photo = MEAL_PHOTOS.get(`${day}|${menu}`);
-      if (!photo) return art;
-      const img = document.createElement("img");
-      img.className = "food";
-      img.alt = `${menu} 사진`;
-      img.onerror = () => img.replaceWith(art);
-      img.src = photo;
-      return img;
+      const el = document.createElement(photo ? "img" : "span");
+      el.className = "food";
+      if (photo) { el.src = photo; el.alt = `${menu} 사진`; }
+      else el.textContent = icons.find(([p]) => p.test(menu))?.[1] || "🍽️";
+      return el;
     }
 
-    const forecasts = [
-      ["첫 문제를 가볍게 시작하기 좋은 날", "쉬운 문제 하나를 먼저 풀고, 어려운 문제에 표시해 두세요.", "시작"],
-      ["헷갈리던 부분을 정리하기 좋은 날", "틀린 답을 지우기 전에 왜 그렇게 생각했는지 한 줄로 적어 보세요.", "발견"],
-      ["설명하면서 기억이 또렷해지는 날", "배운 개념을 교과서를 안 보고 30초 동안 말해 보세요.", "설명"],
-      ["작은 반복이 힘을 내는 날", "어제 배운 것 세 가지를 먼저 떠올리고 노트와 비교해 보세요.", "꾸준함"],
-      ["좋은 질문이 생기는 날", "이해가 막힌 지점을 ‘왜?’가 들어간 질문 한 문장으로 바꿔 보세요.", "호기심"]
-    ];
-    const missions = [
-      ["수학", "틀린 문제 한 개에서 부호, 계산, 조건 중 무엇을 놓쳤는지 찾아보기"],
-      ["국어", "읽은 문단의 중심 문장을 찾고 내 말로 한 줄 요약하기"],
-      ["영어", "새 단어 두 개로 짧은 예문을 만들고 소리 내어 읽기"],
-      ["과학", "오늘 배운 현상 하나를 일상 사례와 연결해 설명하기"],
-      ["사회", "배운 사건 하나를 원인 → 결과 순서로 두 문장에 정리하기"]
-    ];
-    const colors = ["석류빛", "금빛", "귤빛", "연분홍", "솔잎색"];
-
-    function fillFortune(box, day, menu) {
+    function fortune(day, menu) {
       let seed = 0;
-      for (const ch of `${day}|${menu}`) seed = (Math.imul(seed, 31) + ch.codePointAt(0)) >>> 0;
-      const [title, advice, keyword] = forecasts[seed % forecasts.length];
-      const [subject, mission] = missions[Math.floor(seed / 5) % missions.length];
-      const lines = [
-        ["오늘의 공부 흐름", title],
-        ["지금 해 볼 전략", advice],
-        [`5분 미션 · ${subject}`, mission],
-        ["행운 키워드와 색", `${keyword} · ${colors[Math.floor(seed / 25) % colors.length]}`]
+      for (const c of day + menu) seed = (seed * 31 + c.codePointAt(0)) >>> 0;
+      const pick = (list, shift) => list[(seed >>> shift) % list.length];
+      return [
+        "오늘의 흐름: " + pick(["가볍게 시작하면 탄력이 붙는 날", "헷갈리던 것이 정리되는 날", "설명할수록 또렷해지는 날", "작은 반복이 힘을 내는 날"], 0),
+        "전략: " + pick(["쉬운 문제부터 풀고 어려운 문제는 표시하기", "틀린 이유를 한 줄로 적기", "책을 덮고 30초 동안 설명하기", "어제 배운 것 세 가지 떠올리기"], 3),
+        "5분 미션: " + pick(["수학 오답 하나 다시 풀기", "국어 문단 한 줄 요약하기", "영어 단어 두 개로 예문 만들기", "과학 현상을 일상 사례와 연결하기", "사회 사건을 원인→결과로 정리하기"], 6),
+        "행운의 색: " + pick(["석류빛", "금빛", "귤빛", "연분홍", "솔잎색"], 9)
       ];
-      for (const [label, text] of lines) {
-        const p = document.createElement("p");
-        const strong = document.createElement("strong");
-        strong.textContent = `${label}: `;
-        p.append(strong, text);
-        box.append(p);
-      }
-      const note = document.createElement("small");
-      note.textContent = "재미로 보는 운세예요. 마음에 드는 공부 미션 하나만 골라도 좋아요.";
-      box.append(note);
     }
 
     function drawMenus(day, menus) {
-      for (const [index, menu] of menus.entries()) {
-        const item = document.createElement("article");
+      for (const menu of menus) {
+        const item = document.createElement("div");
         item.className = "item";
-        item.innerHTML = `
-          <div class="row">
-            <span class="name"></span>
-            <button class="luck" type="button" aria-expanded="false">🧧 운세</button>
-            <button class="heart" type="button" disabled>❤️ —</button>
-          </div>
-          <div class="bar" aria-hidden="true"><div class="fill"></div></div>
-          <div class="fortune" hidden></div>`;
+        item.innerHTML = `<div class="row"><span class="name"></span><button class="luck">🧧 운세</button><button class="heart" disabled>❤️ —</button></div><div class="fortune" hidden></div>`;
         if (isThisWeek(day)) item.querySelector(".row").prepend(foodPicture(day, menu));
         item.querySelector(".name").textContent = menu;
-        const luck = item.querySelector(".luck");
-        const fortune = item.querySelector(".fortune");
-        fortune.id = `fortune-${index}`;
-        luck.setAttribute("aria-controls", fortune.id);
-        luck.setAttribute("aria-label", `${menu}의 공부 운세`);
-        luck.onclick = () => {
-          if (!fortune.hasChildNodes()) fillFortune(fortune, day, menu);
-          fortune.hidden = !fortune.hidden;
-          luck.setAttribute("aria-expanded", String(!fortune.hidden));
-        };
-        const button = item.querySelector(".heart");
-        button.onclick = () => saveHeart(day, menu);
-        views.set(menu, { button, fill: item.querySelector(".fill") });
+        const box = item.querySelector(".fortune");
+        for (const line of fortune(day, menu)) {
+          const p = document.createElement("p");
+          p.textContent = line;
+          box.append(p);
+        }
+        item.querySelector(".luck").onclick = () => { box.hidden = !box.hidden; };
+        const heart = item.querySelector(".heart");
+        heart.onclick = () => saveHeart(day, menu);
+        views.set(menu, heart);
         $("menus").append(item);
       }
     }
 
-    function count(menu) {
-      const value = Number(counts?.[menu]);
-      return Number.isSafeInteger(value) && value >= 0 ? value : 0;
-    }
-
+    const count = menu => Number(counts?.[menu]) || 0;
     function renderHearts() {
       const menus = [...views.keys()];
       const max = Math.max(0, ...menus.map(count));
-      for (const [menu, { button, fill }] of views) {
-        const n = count(menu);
-        button.textContent = `❤️ ${counts ? n : "—"}`;
-        button.setAttribute("aria-label", counts ? `${menu} 하트 추가, 현재 ${n}개` : `${menu} 하트 수 확인 불가`);
-        button.disabled = busy || !counts;
-        fill.style.width = max ? `${100 * n / max}%` : "0";
+      for (const [menu, b] of views) {
+        b.textContent = `❤️ ${counts ? count(menu) : "—"}`;
+        b.disabled = busy || !counts;
       }
-      $("champion").hidden = max === 0;
-      $("winner").textContent = max
-        ? `${menus.filter(menu => count(menu) === max).join(" · ")} — ❤️ ${max}` : "";
-      $("refresh").disabled = busy;
+      $("champion").hidden = !max;
+      $("winner").textContent = max ? `${menus.filter(m => count(m) === max).join(" · ")} — ❤️ ${max}` : "";
     }
 
-    function clearNotice() {
-      if ($("sheetNotice")) $("sheetNotice").textContent = "";
-    }
-
-    async function readHearts(day, version) {
+    async function loadHearts(day, version) {
       const result = await callSheet({ date: day });
-      if (version !== page || !result.ok) return false;
-      counts = Object.assign(Object.create(null), result.counts);
-      return true;
-    }
-
-    async function selectDay(day, focus = false) {
-      selected = day;
-      const version = ++page;
-      request?.abort();
-      request = new AbortController();
-      drawCalendar();
-      if (focus) $("calendar").querySelector('[aria-pressed="true"]')?.focus();
-      $("mealTitle").textContent = `🍱 ${dateLabel(day)} 급식`;
-      $("info").textContent = "급식을 불러오는 중…";
-      $("sheetStatus").textContent = "";
-      $("refresh").hidden = true;
-      clearNotice();
+      if (version !== page) return;
+      counts = result.ok ? result.counts : null;
       busy = false;
-      counts = null;
-      views.clear();
-      $("menus").replaceChildren();
+      $("refresh").hidden = result.ok;
       renderHearts();
-
-      try {
-        const params = new URLSearchParams({
-          Type: "json", ATPT_OFCDC_SC_CODE: "B10", SD_SCHUL_CODE: "7010073",
-          MMEAL_SC_CODE: "2", MLSV_YMD: day
-        });
-        const response = await fetch(`${NEIS}?${params}`, { signal: request.signal });
-        if (!response.ok) throw new Error("나이스 연결 오류");
-        const data = await response.json();
-        if (version !== page) return;
-        const rows = data.mealServiceDietInfo?.find(part => Array.isArray(part.row))?.row;
-        const meal = rows?.find(row => row.MLSV_YMD === day);
-        if (!meal) {
-          const code = data.RESULT?.CODE;
-          $("info").textContent = !code || code === "INFO-200"
-            ? "이 날짜에 등록된 점심 급식이 없어요."
-            : `급식 정보를 불러오지 못했어요 (${code}).`;
-          return;
-        }
-        const menus = [...new Set(meal.DDISH_NM.split(/<br\s*\/?>/i)
-          .map(item => item.replace(/\([0-9.\s]*\)/g, "").trim()).filter(Boolean))];
-        if (!menus.length) {
-          $("info").textContent = "표시할 메뉴가 없어요.";
-          return;
-        }
-        $("info").textContent = isThisWeek(day)
-          ? "이번 주 급식이에요. 실제 사진을 등록하지 않은 메뉴에는 일러스트가 나와요."
-          : "좋아하는 메뉴에 하트를 눌러 보세요.";
-        drawMenus(day, menus);
-        await refreshHearts(day, version);
-      } catch (error) {
-        if (version === page && error.name !== "AbortError") {
-          $("info").textContent = "급식을 불러오지 못했어요. 날짜를 다시 선택해 보세요.";
-        }
-      }
     }
-
-    async function refreshHearts(day, version) {
-      if (busy || !views.size) return;
-      busy = true;
-      clearNotice();
-      $("refresh").hidden = true;
-      $("sheetStatus").textContent = "하트 수를 읽는 중…";
-      renderHearts();
-      let ok = false;
-      try {
-        ok = await readHearts(day, version);
-      } finally {
-        if (version === page) {
-          busy = false;
-          if (!ok) counts = null;
-          $("sheetStatus").textContent = ok ? "" : "하트 수를 읽지 못했어요.";
-          $("refresh").hidden = ok;
-          renderHearts();
-        }
-      }
-    }
-    $("refresh").onclick = () => refreshHearts(selected, page);
+    $("refresh").onclick = () => loadHearts(selected, page);
 
     async function saveHeart(day, menu) {
-      if (busy || !counts || day !== selected) return;
+      if (busy || !counts) return;
       const version = page;
       busy = true;
       counts[menu] = count(menu) + 1;
-      $("sheetStatus").textContent = "하트를 저장하는 중…";
       renderHearts();
+      $("sheetStatus").textContent = "저장 중…";
+      const result = await callSheet({ date: day, menu });
+      if (version !== page) return;
+      $("sheetStatus").textContent = result.ok ? "✓ 시트에 저장했어요." : "저장을 확인하지 못했어요.";
+      await loadHearts(day, version);
+    }
 
-      let saved = false;
-      let synced = false;
+    async function selectDay(day) {
+      selected = day;
+      const version = ++page;
+      counts = null;
+      busy = false;
+      views.clear();
+      $("menus").replaceChildren();
+      $("sheetStatus").textContent = "";
+      $("refresh").hidden = true;
+      drawCalendar();
+      renderHearts();
+      $("mealTitle").textContent = `🍱 ${+day.slice(4, 6)}월 ${+day.slice(6)}일 급식`;
+      $("info").textContent = "불러오는 중…";
       try {
-        const result = await callSheet({ date: day, menu });
+        const params = new URLSearchParams({ Type: "json", ATPT_OFCDC_SC_CODE: "B10", SD_SCHUL_CODE: "7010073", MMEAL_SC_CODE: "2", MLSV_YMD: day });
+        const data = await (await fetch("https://open.neis.go.kr/hub/mealServiceDietInfo?" + params)).json();
         if (version !== page) return;
-        saved = Boolean(result.ok);
-        if (saved) clearNotice();
-        synced = await readHearts(day, version);
-      } finally {
-        if (version === page) {
-          busy = false;
-          if (!synced) counts = null;
-          $("refresh").hidden = synced;
-          $("sheetStatus").textContent = saved
-            ? (synced ? "✓ 시트에 저장했어요." : "저장했지만 최신 숫자를 읽지 못했어요.")
-            : (synced ? "저장 응답을 확인하지 못해 시트 숫자를 다시 읽었어요." : "저장 여부를 확인하지 못했어요. 하트 수를 먼저 다시 읽어 주세요.");
-          renderHearts();
+        const meal = data.mealServiceDietInfo?.[1].row[0];
+        if (!meal) {
+          $("info").textContent = !data.RESULT || data.RESULT.CODE === "INFO-200" ? "등록된 점심 급식이 없어요." : "급식 정보를 불러오지 못했어요.";
+          return;
         }
+        const menus = [...new Set(meal.DDISH_NM.split("<br/>").map(s => s.replace(/\([0-9.\s]*\)/g, "").trim()).filter(Boolean))];
+        $("info").textContent = "좋아하는 메뉴에 하트를 눌러 보세요.";
+        drawMenus(day, menus);
+        await loadHearts(day, version);
+      } catch {
+        if (version === page) $("info").textContent = "급식을 불러오지 못했어요. 날짜를 다시 눌러 주세요.";
       }
     }
 
-    // 새해 장식: 복주머니를 중심으로 배경에 52개의 파티클을 배치한다.
-    for (let i = 0; i < 52; i++) {
-      const piece = document.createElement("span");
-      piece.className = "fall";
-      piece.textContent = i % 5 === 0 ? "✨" : i % 7 === 0 ? "福" : "🧧";
-      piece.style.left = `${Math.random() * 98}%`;
-      piece.style.color = "#ffd675";
-      piece.style.opacity = `${.25 + Math.random() * .45}`;
-      piece.style.fontSize = `${13 + Math.random() * 16}px`;
-      piece.style.animationDuration = `${7 + Math.random() * 8}s`;
-      piece.style.animationDelay = `${-Math.random() * 15}s`;
-      piece.style.setProperty("--drift", `${Math.random() * 100 - 50}px`);
-      $("particles").append(piece);
+    // ───── 페널티킥 게임 ─────
+    const canvas = $("pitch"), ctx = canvas.getContext("2d");
+    const SPOT = { x: 360, y: 410 };
+    let aim, power, phase, shot, ball, keeper, results, frame, banner;
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    function line(points, color, width) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+    function circle(x, y, r, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
     }
 
-    // 페널티킥: 입력을 골대 위 좌표로 바꾸고, 골대 경계와 골키퍼 범위를 비교한다.
-    const LIMIT = 5;
-    const START = { x: 180, y: 193 };
-    let attempts = 0;
-    let goals = 0;
-    let results = [];
-    let shooting = false;
-    let frame = 0;
-
-    function shotTarget() {
-      const aim = Number($("aim").value);
-      const power = Number($("power").value);
-      return { aim, power, x: 180 + aim * 1.27, y: 174 - 1.55 * power };
-    }
-
-    function moveBall(x, y) {
-      $("ball").setAttribute("x", x);
-      $("ball").setAttribute("y", y);
-    }
-
-    function placeKeeper(x) {
-      $("keeper").setAttribute("transform", `translate(${x} 112)`);
-    }
-
-    function preview() {
-      const { aim, power, x, y } = shotTarget();
-      $("aimValue").textContent = aim === 0 ? "가운데" : `${aim < 0 ? "왼쪽" : "오른쪽"} ${Math.abs(aim)}`;
-      $("powerValue").textContent = `${power}%`;
-      $("aim").setAttribute("aria-valuetext", $("aimValue").textContent);
-      $("guide").setAttribute("d", `M${START.x} ${START.y} Q${(START.x + x) / 2} ${y - 18} ${x} ${y}`);
-      $("target").setAttribute("cx", x);
-      $("target").setAttribute("cy", y);
-    }
-    $("aim").oninput = preview;
-    $("power").oninput = preview;
-
-    function updateGame() {
-      $("score").textContent = `성공 ${goals}골 · 시도 ${attempts}/${LIMIT}  |  ${
-        Array.from({ length: LIMIT }, (_, i) => results[i] || "▫️").join(" ")
-      }`;
-      $("aim").disabled = $("power").disabled = $("shoot").disabled = shooting || attempts >= LIMIT;
-      $("guide").style.visibility = $("target").style.visibility = shooting || attempts >= LIMIT ? "hidden" : "visible";
-    }
-
-    function finishShot(outcome, message) {
-      attempts++;
-      if (outcome === "goal") goals++;
-      results.push({ goal: "⚽", save: "🧤", miss: "❌" }[outcome]);
-      shooting = false;
-      $("shotStatus").textContent = attempts === LIMIT
-        ? `${message} 경기 종료! 5번 중 ${goals}골. ‘처음부터’를 누르면 다시 도전할 수 있어요.`
-        : message;
-      moveBall(START.x, START.y);
-      placeKeeper(180);
-      updateGame();
-    }
-
-    $("shoot").onclick = () => {
-      if (shooting || attempts >= LIMIT) return;
-      const { x, y, power } = shotTarget();
-      const keeperX = [108, 180, 252][Math.floor(Math.random() * 3)];
-      const saveRange = power < 55 ? 39 : 28;
-      let outcome = "goal";
-      let message = "⚽ 골! 방향과 힘이 잘 맞았어요.";
-      if (x < 72 || x > 288) {
-        outcome = "miss";
-        message = "❌ 골대 옆으로 빗나갔어요. 방향을 가운데 쪽으로 조금 좁혀 보세요.";
-      } else if (y < 50) {
-        outcome = "miss";
-        message = "❌ 크로스바 위로 넘어갔어요. 힘을 조금 줄여 보세요.";
-      } else if (power < 26) {
-        outcome = "miss";
-        message = "❌ 슛이 골대까지 가지 못했어요. 힘을 더 줘 보세요.";
-      } else if (Math.abs(x - keeperX) <= saveRange && y >= 78) {
-        outcome = "save";
-        message = "🧤 선방! 다음에는 반대쪽을 노리거나 힘을 조금 높여 보세요.";
+    function drawKeeper() {
+      const { x, y, angle, reach } = keeper;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      for (const s of [-1, 1]) {
+        line([[s * 10, 20], [s * 17, 43], [s * (20 + reach * 4), 66]], "#17213d", 14);
+        line([[s * (20 + reach * 4), 66], [s * (30 + reach * 4), 68]], "#ff4f81", 10);
+        const hx = s * lerp(48, 11, reach), hy = lerp(4, -58, reach);
+        line([[s * 18, -17], [s * lerp(37, 22, reach), lerp(-4, -39, reach)], [hx, hy]], "#22d3c5", 12);
+        circle(hx, hy, 11, "#fff");
+        circle(hx, hy, 6, "#ff9f1c");
       }
+      const shirt = ctx.createLinearGradient(-22, 0, 22, 0);
+      shirt.addColorStop(0, "#0b877f");
+      shirt.addColorStop(.5, "#39f0dc");
+      shirt.addColorStop(1, "#0b877f");
+      ctx.fillStyle = shirt;
+      ctx.beginPath();
+      ctx.roundRect(-22, -24, 44, 49, 12);
+      ctx.fill();
+      ctx.fillStyle = "#08253a";
+      ctx.font = "bold 22px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("1", 0, 9);
+      circle(0, -40, 15, "#f3c08f");
+      ctx.beginPath();
+      ctx.arc(0, -43, 16, Math.PI, Math.PI * 2);
+      ctx.fillStyle = "#2b1a16";
+      ctx.fill();
+      // 눈동자는 공이 있는 쪽을 본다
+      const look = Math.max(-2, Math.min(2, (ball.x - x) / 60));
+      circle(-5 + look, -39, 2, "#111");
+      circle(5 + look, -39, 2, "#111");
+      ctx.restore();
+    }
 
-      shooting = true;
-      updateGame();
-      $("shotStatus").textContent = "공이 날아가는 중…";
-      const endX = power < 26 ? START.x + (x - START.x) * .55 : x;
-      const endY = power < 26 ? 156 : y;
-      if (reducedMotion.matches) {
-        finishShot(outcome, message);
-        return;
+    function draw() {
+      const sky = ctx.createLinearGradient(0, 0, 0, 300);
+      sky.addColorStop(0, "#07102b");
+      sky.addColorStop(1, "#283d75");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 720, 450);
+      for (let i = 0; i < 260; i++) circle((i * 47) % 720, 15 + (i * 29) % 190, 3, ["#ffd675", "#ef6074", "#8db7ff", "#ddd"][i % 4]);
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 ? "#218454" : "#279862";
+        ctx.fillRect(0, 270 + i * 30, 720, 30);
       }
+      line([[40, 300], [680, 300]], "#ffffffaa", 3);
+      circle(SPOT.x, SPOT.y + 14, 5, "#fff");
+      for (let x = 110; x <= 610; x += 25) line([[x, 80], [x, 300]], "#ffffff40", 1);
+      for (let y = 80; y <= 300; y += 22) line([[110, y], [610, y]], "#ffffff40", 1);
+      line([[110, 300], [110, 80], [610, 80], [610, 300]], "#fff", 10);
+      drawKeeper();
+      if (phase === "ready" || phase === "charging") {
+        ctx.setLineDash([8, 8]);
+        line([[SPOT.x, SPOT.y], [aim.x, aim.y]], "#ffe28c99", 2);
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(aim.x, aim.y, 15, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffe28c";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        line([[aim.x - 23, aim.y], [aim.x + 23, aim.y]], "#ffe28c", 2);
+        line([[aim.x, aim.y - 23], [aim.x, aim.y + 23]], "#ffe28c", 2);
+      }
+      circle(ball.x, ball.y, ball.r, "#fff");
+      circle(ball.x, ball.y, ball.r * .35, "#17213d");
+      for (let i = 0; i < 5; i++) {
+        const a = ball.spin + i * Math.PI * .4;
+        circle(ball.x + Math.cos(a) * ball.r * .75, ball.y + Math.sin(a) * ball.r * .75, ball.r * .18, "#17213d");
+      }
+      if (banner) {
+        ctx.font = "900 54px system-ui";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#62152a";
+        ctx.strokeText(banner, 360, 58);
+        ctx.fillStyle = "#ffd675";
+        ctx.fillText(banner, 360, 58);
+      }
+    }
 
-      const start = performance.now();
-      const duration = 1040 - power * 5;
-      function animate(now) {
-        const t = Math.min(1, (now - start) / duration);
-        const controlX = (START.x + endX) / 2;
-        const controlY = endY - 18;
-        const u = 1 - t;
-        moveBall(u * u * START.x + 2 * u * t * controlX + t * t * endX,
-          u * u * START.y + 2 * u * t * controlY + t * t * endY);
-        const dive = Math.min(1, Math.max(0, (t - .15) / .75));
-        placeKeeper(180 + (keeperX - 180) * dive);
-        if (t < 1) frame = requestAnimationFrame(animate);
-        else finishShot(outcome, message);
-      }
-      frame = requestAnimationFrame(animate);
-    };
+    function ui() {
+      const goals = results.filter(r => r === "⚽").length;
+      $("score").textContent = `${goals}골 · ${results.length}/5  ${results.join(" ")}`;
+      $("shoot").textContent = phase === "charging" ? "⚽ 슛!" : "⚡ 게이지 시작";
+      $("shoot").disabled = phase === "flying" || results.length >= 5;
+    }
+
+    function nextRound() {
+      phase = "ready";
+      ball = { x: SPOT.x, y: SPOT.y, r: 18, spin: 0 };
+      keeper = { x: 360, y: 232, angle: 0, reach: 0 };
+      banner = "";
+      $("needle").style.left = "0%";
+      ui();
+      draw();
+    }
 
     function resetGame() {
       cancelAnimationFrame(frame);
-      attempts = goals = 0;
       results = [];
-      shooting = false;
-      $("aim").value = 0;
-      $("power").value = 62;
-      moveBall(START.x, START.y);
-      placeKeeper(180);
-      preview();
-      updateGame();
-      $("shotStatus").textContent = "첫 슛은 힘을 60~75% 사이로 맞추고 모서리 쪽을 노려 보세요.";
+      aim = { x: 170, y: 130 };
+      $("shotStatus").textContent = "차고 싶은 곳을 눌러 보세요.";
+      nextRound();
+    }
+
+    function setAim(x, y) {
+      if (phase === "flying" || results.length >= 5) return;
+      if (phase === "done") nextRound();
+      aim = { x: Math.max(60, Math.min(660, x)), y: Math.max(45, Math.min(290, y)) };
+      draw();
+    }
+
+    function pointer(e) {
+      const box = canvas.getBoundingClientRect();
+      setAim((e.clientX - box.left) * 720 / box.width, (e.clientY - box.top) * 450 / box.height);
+    }
+    canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); pointer(e); };
+    canvas.onpointermove = e => { if (e.buttons) pointer(e); };
+    canvas.onkeydown = e => {
+      const move = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -15], ArrowDown: [0, 15] }[e.key];
+      if (move) { e.preventDefault(); setAim(aim.x + move[0], aim.y + move[1]); }
+      if (e.key === "Enter" && !e.repeat) { e.preventDefault(); $("shoot").click(); }
+    };
+
+    $("shoot").onclick = () => {
+      if (phase === "flying" || results.length >= 5) return;
+      if (phase === "charging") return kick();
+      nextRound();
+      phase = "charging";
+      ui();
+      const start = performance.now();
+      const charge = now => {
+        power = 50 - 50 * Math.cos((now - start) / 400);
+        $("needle").style.left = `${power}%`;
+        frame = requestAnimationFrame(charge);
+      };
+      power = 0;
+      frame = requestAnimationFrame(charge);
+    };
+
+    function kick() {
+      cancelAnimationFrame(frame);
+      phase = "flying";
+      ui();
+      // 초록 구간이면 조준 그대로, 너무 세면 뜨고 흔들린다
+      const over = Math.max(0, power - 80);
+      const end = { x: aim.x + (Math.random() - .5) * over * 5, y: aim.y - over * 3 };
+
+      // 골키퍼는 공이 갈 곳을 향해 몸을 날린다. 닿는 거리에는 한계가 있다
+      const dx = end.x - 360, dy = end.y - 210;
+      const distance = Math.hypot(dx, dy) || 1;
+      const limit = (power < 60 ? 225 : 160) + Math.random() * 35;
+      const ratio = Math.min(1, limit / distance);
+      const hand = { x: 360 + dx * ratio, y: 210 + dy * ratio };
+      const angle = Math.max(-1.6, Math.min(1.6, Math.atan2(dx, 100 - dy * .5)));
+      const goalPose = { x: hand.x - Math.sin(angle) * 58, y: Math.min(285, hand.y + Math.cos(angle) * 58), angle };
+
+      let type = "goal";
+      if (end.x < 100 || end.x > 620 || end.y < 70) type = "miss";
+      else if (end.x < 120 || end.x > 600 || end.y < 90) type = "post";
+      else if (Math.hypot(end.x - hand.x, end.y - hand.y) < 45) type = "save";
+      shot = { end, goalPose, type, duration: 1100 - power * 5 };
+
+      const start = performance.now();
+      const fly = now => {
+        const t = reduced.matches ? 1 : Math.min(1, (now - start) / shot.duration);
+        ball.x = lerp(SPOT.x, end.x, t);
+        ball.y = lerp(SPOT.y, end.y, t) - Math.sin(t * Math.PI) * 35;
+        ball.r = lerp(18, 12, t);
+        ball.spin = t * 14;
+        const d = Math.max(0, (t - .18) / .82);
+        const ease = d * d * (3 - 2 * d);
+        keeper = { x: lerp(360, goalPose.x, ease), y: lerp(232, goalPose.y, ease), angle: goalPose.angle * ease, reach: ease };
+        draw();
+        if (t < 1) frame = requestAnimationFrame(fly);
+        else finish();
+      };
+      frame = requestAnimationFrame(fly);
+    }
+
+    function finish() {
+      const info = {
+        goal: ["⚽", "GOAL!", "멋진 골이에요!"],
+        save: ["🧤", "SAVE!", "선방에 막혔어요. 구석을 노려 보세요."],
+        post: ["🥅", "골대!", "골대를 맞았어요. 조금만 안쪽으로!"],
+        miss: ["❌", "빗나감", "골대를 벗어났어요."]
+      }[shot.type];
+      results.push(info[0]);
+      banner = info[1];
+      phase = results.length >= 5 ? "over" : "done";
+      $("shotStatus").textContent = info[2] + (phase === "over" ? ` 경기 종료! ${results.filter(r => r === "⚽").length}골` : "");
+      ui();
+      draw();
     }
     $("reset").onclick = resetGame;
 
-    // Web Audio로 새해 멜로디를 재생한다. 외부 음원은 사용하지 않는다.
-    const melody = [72, 76, 79, 81, 79, 76, 74, 77, 79, 83, 81, 79,
-      76, 79, 84, 86, 84, 81, 79, 77, 76, 74, 72, null];
-    let audio, master, timer;
-    let playing = false;
-    let nextNote = 0;
-    let noteIndex = 0;
-    const voices = new Set();
-
-    function applyVolume() {
-      $("volumeValue").textContent = `${$("volume").value}%`;
-      if (master) master.gain.setTargetAtTime(Number($("volume").value) / 100, audio.currentTime, .02);
+    // ───── 배경 장식 ─────
+    for (let i = 0; i < 52; i++) {
+      const p = document.createElement("span");
+      p.className = "fall";
+      p.textContent = i % 5 === 0 ? "✨" : "🧧";
+      p.style.cssText = `left:${Math.random() * 98}%;font-size:${13 + Math.random() * 16}px;opacity:${.3 + Math.random() * .4};animation-duration:${7 + Math.random() * 8}s;animation-delay:${-Math.random() * 15}s`;
+      $("particles").append(p);
     }
-    $("volume").oninput = applyVolume;
 
-    function tone(note, start, length, level, wave) {
-      const osc = audio.createOscillator();
-      const env = audio.createGain();
-      osc.type = wave;
+    // ───── 새해 음악 (Web Audio) ─────
+    const melody = [72, 76, 79, 81, 79, 76, 74, 77, 79, 83, 81, 79, 76, 79, 84, 86, 84, 81, 79, 77, 76, 74, 72, 0];
+    let audio, master, timer, step = 0;
+    function tone(note, length, level) {
+      const osc = audio.createOscillator(), env = audio.createGain(), t = audio.currentTime;
+      osc.type = "triangle";
       osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
-      env.gain.setValueAtTime(.001, start);
-      env.gain.exponentialRampToValueAtTime(level, start + .025);
-      env.gain.exponentialRampToValueAtTime(.001, start + length);
-      osc.connect(env);
-      env.connect(master);
-      voices.add(osc);
-      osc.onended = () => {
-        voices.delete(osc);
-        osc.disconnect();
-        env.disconnect();
-      };
-      osc.start(start);
-      osc.stop(start + length);
+      env.gain.setValueAtTime(level, t);
+      env.gain.exponentialRampToValueAtTime(.001, t + length);
+      osc.connect(env).connect(master);
+      osc.start();
+      osc.stop(t + length);
     }
-
-    function schedule() {
-      if (!playing) return;
-      if (nextNote < audio.currentTime) nextNote = audio.currentTime + .03;
-      while (nextNote < audio.currentTime + .15) {
-        const note = melody[noteIndex];
-        if (note !== null) tone(note, nextNote, .25, .22, "triangle");
-        if (noteIndex % 4 === 0) {
-          tone([48, 45, 53, 55, 48, 55][Math.floor(noteIndex / 4)], nextNote, .48, .14, "sine");
-        }
-        nextNote += .30;
-        noteIndex = (noteIndex + 1) % melody.length;
-      }
+    function playStep() {
+      const note = melody[step % melody.length];
+      if (note) tone(note, .28, .22);
+      if (step % 4 === 0) tone([48, 45, 53, 55, 48, 55][step % 24 / 4], .7, .15);
+      step++;
     }
-
-    $("music").onclick = async () => {
-      const button = $("music");
-      button.disabled = true;
-      $("musicStatus").textContent = "";
-      try {
-        if (playing) {
-          playing = false;
-          clearInterval(timer);
-          for (const osc of voices) osc.stop();
-        } else {
-          if (!audio) {
-            const Audio = window.AudioContext || window.webkitAudioContext;
-            if (!Audio) throw new Error("오디오 미지원");
-            audio = new Audio();
-            master = audio.createGain();
-            master.connect(audio.destination);
-          }
-          await audio.resume();
-          applyVolume();
-          noteIndex = 0;
-          nextNote = audio.currentTime + .04;
-          playing = true;
-          schedule();
-          timer = setInterval(schedule, 50);
+    $("volume").oninput = () => { if (master) master.gain.value = $("volume").value / 100; };
+    $("music").onclick = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      } else {
+        if (!audio) {
+          audio = new AudioContext();
+          master = audio.createGain();
+          master.connect(audio.destination);
         }
-      } catch {
-        playing = false;
-        $("musicStatus").textContent = "이 브라우저에서 음악을 재생하지 못했어요.";
-      } finally {
-        button.textContent = playing ? "■ 음악 정지" : "▶ 새해 음악";
-        button.setAttribute("aria-pressed", String(playing));
-        button.disabled = false;
+        audio.resume();
+        $("volume").oninput();
+        step = 0;
+        timer = setInterval(playStep, 300);
       }
+      $("music").textContent = timer ? "■ 음악 정지" : "▶ 새해 음악";
     };
 
     resetGame();
